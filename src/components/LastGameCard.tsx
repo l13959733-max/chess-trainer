@@ -15,6 +15,8 @@ import { openingName } from '../lib/progressStats'
 // Hoppy's tips from the kinds of mistakes, and the game's mistakes as puzzles. "Full analysis" opens #/last-game.
 
 const DEPTH = 14 // the same depth as #/last-game, so both share one check
+const GAMES = 10 // how far back you can pick
+const DRAWN = ['agreed', 'repetition', 'stalemate', 'insufficient', '50move', 'timevsinsufficient']
 const KINDS: { key: MomentKind; one: string; many: string; color: string }[] = [
   { key: 'blunder', one: 'Blunder', many: 'Blunders', color: '#ef4a5a' },
   { key: 'mistake', one: 'Mistake', many: 'Mistakes', color: '#8a5cf6' },
@@ -27,30 +29,32 @@ const PHASES = [
 ] as const
 
 export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: string; puzzles: Puzzle[]; onPuzzlesAdded: () => void }) {
-  const [game, setGame] = useState<ChessComGame | null | undefined>(undefined) // undefined = loading, null = none
+  const [games, setGames] = useState<ChessComGame[] | undefined>(undefined) // undefined = loading
+  const [pick, setPick] = useState(0) // Lu, 30.11.: "weiter zurückgehen und die Partie auswählen" – 0 = the newest
   const [failed, setFailed] = useState(false)
-  const [checked, setChecked] = useState<Review | null>(null) // checked during this visit
-  const [busy, setBusy] = useState<{ ply: number; plies: number } | null>(null)
+  const [checked, setChecked] = useState<Record<string, Review>>({}) // checked during this visit
+  const [busy, setBusy] = useState<{ uuid: string; ply: number; plies: number } | null>(null)
 
   useEffect(() => {
     let gone = false
-    recentRapid(player, 1)
-      .then((g) => !gone && setGame(g[0] ?? null))
+    recentRapid(player, GAMES)
+      .then((g) => !gone && setGames(g))
       .catch(() => !gone && setFailed(true))
     return () => {
       gone = true
     }
   }, [player])
 
+  const game = games ? games[pick] ?? null : undefined // undefined = loading, null = none
   // read from this phone if checked before, else Hoppy checks it now (shared with #/last-game – never twice)
-  const review = game ? (checked?.uuid === game.uuid ? checked : loadReview(game.uuid, DEPTH)) : null
+  const review = game ? checked[game.uuid] ?? loadReview(game.uuid, DEPTH) : null
   const needs = !!game && !review
   useEffect(() => {
     if (!needs || !game) return
     let gone = false
-    const run = reviewShared(game, player, DEPTH, (ply, plies) => !gone && setBusy({ ply, plies }))
+    const run = reviewShared(game, player, DEPTH, (ply, plies) => !gone && setBusy({ uuid: game.uuid, ply, plies }))
     run.done
-      .then((r) => !gone && setChecked(r))
+      .then((r) => !gone && setChecked((c) => ({ ...c, [r.uuid]: r })))
       .catch(() => !gone && setFailed(true))
       .finally(() => !gone && setBusy(null))
     return () => {
@@ -73,21 +77,44 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
     onPuzzlesAdded()
   }
 
-  const open = () => go('last-game')
+  // the full analysis opens on the game picked here
+  const open = () => go(game ? 'last-game/' + encodeURIComponent(game.uuid) : 'last-game')
+  const prog = busy && busy.uuid === game?.uuid ? busy : null
+  const title = pick === 0 ? '🔎 Your last game' : '🔎 An earlier game'
+
+  // your last games as a strip to swipe through (Lu, 30.11.: "eine kleine Durchscrollmöglichkeit")
+  const strip = games && games.length > 1 && (
+    <div className="lg-pick" role="group" aria-label="Pick one of your games" onClick={(e) => e.stopPropagation()}>
+      {games.map((g, i) => {
+        const me = g.white.username.toLowerCase() === player.toLowerCase() ? g.white : g.black
+        const opp = me === g.white ? g.black : g.white
+        const r = me.result === 'win' ? 'win' : DRAWN.includes(me.result) ? 'draw' : 'loss'
+        const seen = !!(checked[g.uuid] ?? loadReview(g.uuid, DEPTH))
+        return (
+          <button key={g.uuid} type="button" className={`lg-chip ${r}`} aria-pressed={pick === i} onClick={() => setPick(i)}>
+            <span className="lg-chip-r"><i />{r === 'win' ? 'Won' : r === 'draw' ? 'Draw' : 'Lost'}</span>
+            <small>vs {opp.username}</small>
+            <em>{i === 0 ? 'Latest' : new Date(g.end_time * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}{seen ? ' · ✓' : ''}</em>
+          </button>
+        )
+      })}
+    </div>
+  )
 
   if (!review) {
     return (
       <div className="lg-card" role="button" tabIndex={0} onClick={open} onKeyDown={(e) => e.key === 'Enter' && open()}>
-        <div className="lg-top"><h3>🔎 Your last game</h3></div>
+        <div className="lg-top"><h3>{title}</h3></div>
+        {strip}
         {failed ? (
           <p className="lg-note">chess.com did not answer. Tap to try again.</p>
         ) : game === null ? (
           <p className="lg-note">No finished rapid game on chess.com yet. Play one – Hoppy checks it here.</p>
-        ) : busy || game ? (
+        ) : game ? (
           <div className="lg-busy">
             <b>Hoppy checks every move …</b>
-            <i><em style={{ width: `${(100 * (busy?.ply ?? 0)) / Math.max(busy?.plies ?? 1, 1)}%` }} /></i>
-            <small>{busy ? `Move ${Math.ceil((busy.ply + 1) / 2)} of ${Math.ceil(busy.plies / 2)}` : 'Starting'} · stays saved on this phone</small>
+            <i><em style={{ width: `${(100 * (prog?.ply ?? 0)) / Math.max(prog?.plies ?? 1, 1)}%` }} /></i>
+            <small>{prog ? `Move ${Math.ceil((prog.ply + 1) / 2)} of ${Math.ceil(prog.plies / 2)}` : 'Starting'} · stays saved on this phone</small>
           </div>
         ) : (
           <p className="lg-note">Loading your last game from chess.com …</p>
@@ -116,9 +143,10 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
   return (
     <div className={`lg-card ${review.result}`}>
       <div className="lg-top">
-        <h3>🔎 Your last game</h3>
+        <h3>{title}</h3>
         <a href={review.url} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>chess.com ›</a>
       </div>
+      {strip}
       <div className="lg-head">
         <b>{res}</b>
         <small>{review.side === 'w' ? 'White' : 'Black'} vs {review.opponent} ({review.oppRating}) · {date} · {review.how}</small>

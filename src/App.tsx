@@ -224,7 +224,7 @@ function App() {
     body = <SectionPage key={page} section={page} player={player} puzzles={puzzles.puzzles} progress={progress} rep={rep} />
   else if (page === 'wheel') body = <WheelTest />
   else if (page === 'opening' && id) body = <OpeningPath key={id} id={decodeURIComponent(id)} rep={rep} player={player} puzzles={puzzles.puzzles} />
-  else if (page === 'last-game') body = <GameReview player={player} puzzles={puzzles.puzzles} onPuzzlesAdded={() => setBotFound((n) => n + 1)} />
+  else if (page === 'last-game') body = <GameReview key={id ?? ''} uuid={id ? decodeURIComponent(id) : undefined} player={player} puzzles={puzzles.puzzles} onPuzzlesAdded={() => setBotFound((n) => n + 1)} />
   else if (page === 'together') body = <Together progress={progress} puzzles={puzzles.puzzles} player={player} />
   else if (page === 'diary') body = <Diary />
   else if (page === 'puzzle-rush') body = <PuzzleRush puzzles={puzzles} player={player} />

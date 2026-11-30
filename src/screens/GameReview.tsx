@@ -15,10 +15,10 @@ import { challengeLink, share } from '../lib/together'
 const DEPTH = 14
 const KIND: Record<Moment['kind'], { name: string; cls: string }> = { blunder: { name: 'Blunder', cls: 'bad' }, mistake: { name: 'Mistake', cls: 'mid' }, inaccuracy: { name: 'Inaccuracy', cls: 'soft' } }
 
-export function GameReview({ player, puzzles, onPuzzlesAdded }: { player: string; puzzles: Puzzle[]; onPuzzlesAdded: () => void }) {
+export function GameReview({ player, puzzles, onPuzzlesAdded, uuid }: { player: string; puzzles: Puzzle[]; onPuzzlesAdded: () => void; uuid?: string }) {
   const [games, setGames] = useState<ChessComGame[] | null>(null)
   const [failed, setFailed] = useState(false)
-  const [pick, setPick] = useState(0)
+  const [picked, setPick] = useState<number | null>(null) // null = the game picked on the start page (or the newest)
   const [done, setDone] = useState<Record<string, Review>>({}) // reviewed in this visit
   const [busy, setBusy] = useState<{ uuid: string; ply: number; plies: number } | null>(null)
   const [open, setOpen] = useState<number | null>(null) // the moment whose explanation is open (Lu, 28.11.: Dropdown)
@@ -26,7 +26,7 @@ export function GameReview({ player, puzzles, onPuzzlesAdded }: { player: string
 
   useEffect(() => {
     let gone = false
-    recentRapid(player, 5)
+    recentRapid(player, 10)
       .then((g) => !gone && setGames(g))
       .catch(() => !gone && setFailed(true))
     return () => {
@@ -34,6 +34,7 @@ export function GameReview({ player, puzzles, onPuzzlesAdded }: { player: string
     }
   }, [player])
 
+  const pick = picked ?? Math.max(0, games?.findIndex((g) => g.uuid === uuid) ?? 0)
   const game = games?.[pick]
   // a game reviewed before is read from this phone, else Hoppy checks it now (state only changes from the engine's answers)
   const review = game ? done[game.uuid] ?? loadReview(game.uuid, DEPTH) : null

@@ -705,3 +705,15 @@ html .lg-open > span:first-child { font-size: 22px; line-height: 1; }
 html .lg-open > span:last-child { display: grid; min-width: 0; }
 html .lg-open b { font-size: 15px; font-weight: 900; color: var(--b-grape-d); line-height: 1.2; }
 html .lg-open small { font-size: 12.5px; font-weight: 700; color: var(--b-muted); line-height: 1.25; }
+/* the strip of your last games (Lu, 30.11.: pick an earlier game, swipe through) */
+html .lg-pick { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; margin: 0 -14px; padding: 2px 14px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+html .lg-pick::-webkit-scrollbar { display: none; }
+html .hub .lg-chip { flex: none; scroll-snap-align: start; display: grid; gap: 1px; width: 112px; padding: 6px 10px 7px; border-radius: 14px; background: #fff; border: 2px solid var(--b-line); border-bottom-width: 4px; text-align: left; cursor: pointer; transition: transform .12s; }
+html .hub .lg-chip:active { transform: translateY(2px); }
+html .lg-chip-r { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 900; }
+html .lg-chip-r i { width: 8px; height: 8px; border-radius: 50%; background: var(--b-muted); }
+html .lg-chip.win .lg-chip-r { color: var(--b-green-d); } html .lg-chip.win .lg-chip-r i { background: var(--b-green); }
+html .lg-chip.loss .lg-chip-r { color: var(--b-red-d); } html .lg-chip.loss .lg-chip-r i { background: var(--b-red); }
+html .lg-chip small { font-size: 11.5px; font-weight: 800; color: var(--b-text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .lg-chip em { font-style: normal; font-size: 10.5px; font-weight: 800; color: var(--b-muted); }
+html .hub .lg-chip[aria-pressed="true"] { background: var(--b-grape-t); border-color: var(--b-grape); border-bottom-color: var(--b-grape-d); }
