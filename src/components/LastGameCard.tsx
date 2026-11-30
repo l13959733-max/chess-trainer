@@ -6,6 +6,7 @@ import type { ChessComGame } from '../lib/chesscom'
 import { putPuzzle, type Puzzle } from '../lib/db'
 import { loadReview, momentPuzzles, reviewShared, type MomentKind, type Review } from '../lib/review'
 import { CATEGORY, phaseOf, type Category } from '../lib/weakness'
+import { openingName } from '../lib/progressStats'
 
 // The big card on top of the start page (Lu, 30.11.2026: "ganz oben in die große Karte – nicht mehr die World Map,
 // sondern eine ausführliche Analyse von meinem letzten Spiel auf chess.com, Verbesserungsvorschläge und Übungen
@@ -108,6 +109,7 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
   const phaseCount = topPhase && topPhase.key !== 'opening' ? puzzles.filter((p) => p.source !== 'bot' && phaseOf(p.fen) === topPhase.key).length : 0
   // the biggest moment: the one that lost the most
   const worst = review.moments.length ? [...review.moments].sort((a, b) => b.loss - a.loss)[0] : undefined
+  const opening = game ? openingName(game.pgn) : null
   const res = review.result === 'win' ? 'You won' : review.result === 'draw' ? 'Draw' : 'You lost'
   const date = new Date(review.endTime * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 
@@ -121,6 +123,14 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
         <b>{res}</b>
         <small>{review.side === 'w' ? 'White' : 'Black'} vs {review.opponent} ({review.oppRating}) · {date} · {review.how}</small>
       </div>
+
+      {/* the opening of the game, as chess.com names it (Lu, 30.11.: "welche Opening ich benutzt habe") */}
+      {opening && (
+        <div className="lg-open">
+          <span aria-hidden="true">{review.side === 'w' ? '♔' : '♚'}</span>
+          <span><b>{opening.family}</b>{opening.variation && <small>{opening.variation}</small>}</span>
+        </div>
+      )}
 
       <button type="button" className="lg-rings" onClick={open} aria-label="Open the full analysis">
         <DoubleRing outer={outer} inner={inner} center={total} sub={total === 1 ? 'key moment' : 'key moments'} label={`Outside: ${outer.map((o) => `${o.n} ${o.label}`).join(', ')}. Inside: ${inner.map((o) => `${o.label} ${o.n}`).join(', ')}`} />

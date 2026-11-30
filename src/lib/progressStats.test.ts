@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bestChapter, buildGames, clockBucket, firstMoves, openingFamily, sessions, stats, windows, type PGame } from './progressStats'
+import { bestChapter, buildGames, clockBucket, firstMoves, openingFamily, openingName, sessions, stats, windows, type PGame } from './progressStats'
 import type { ChessComGame } from './chesscom'
 import type { GameRecord, Puzzle } from './db'
 
@@ -23,6 +23,16 @@ describe('opening family', () => {
     expect(openingFamily(pgn('Queens-Gambit-Declined-Exchange', []))).toBe('Queen’s Gambit Declined')
     expect(openingFamily(pgn('Vienna-Game', []))).toBe('Vienna Game')
     expect(openingFamily('no header')).toBe('Unknown')
+  })
+})
+
+describe('opening name', () => {
+  it('splits the family from the variation (real chess.com names of Lu’s games)', () => {
+    expect(openingName(pgn('Scandinavian-Defense-Mieses-Kotrc-Main-Line', []))).toEqual({ family: 'Scandinavian Defense', variation: 'Mieses Kotrc Main Line' })
+    expect(openingName(pgn('Trompowsky-Attack-2...d5-3.Bxf6-gxf6-4.c4', []))).toEqual({ family: 'Trompowsky Attack', variation: '2...d5 3.Bxf6 gxf6 4.c4' })
+    expect(openingName(pgn('Queens-Gambit-Declined-Marshall-Defense', []))).toEqual({ family: 'Queen’s Gambit Declined', variation: 'Marshall Defense' })
+    expect(openingName(pgn('Scandinavian-Defense', []))).toEqual({ family: 'Scandinavian Defense', variation: '' })
+    expect(openingName('no header')).toBeNull()
   })
 })
 

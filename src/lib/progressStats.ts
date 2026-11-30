@@ -47,6 +47,17 @@ export function openingFamily(pgn: string): string {
   return words.slice(0, 3).join(' ') || 'Unknown'
 }
 
+// The whole opening name of a game, for "Your last game" (Lu, 30.11.: "welche Opening ich benutzt habe"):
+// the family as in openingFamily, the rest of chess.com's name (variation, sometimes moves) beside it.
+export function openingName(pgn: string): { family: string; variation: string } | null {
+  const url = /\[ECOUrl "([^"]+)"\]/.exec(pgn)?.[1]
+  if (!url) return null
+  const family = openingFamily(pgn)
+  const words = decodeURIComponent(url.split('/openings/')[1] ?? '').replace(/-/g, ' ').replace(/\bQueens\b/g, 'Queen’s').replace(/\bKings\b/g, 'King’s').split(' ').filter(Boolean)
+  const rest = words.slice(family.split(' ').length).join(' ')
+  return { family, variation: rest }
+}
+
 export function clockBucket(left: number, base: number): number {
   const f = left / base
   return f > 0.75 ? 0 : f > 0.5 ? 1 : f > 0.25 ? 2 : f > 0.1 ? 3 : 4
