@@ -238,10 +238,10 @@ function App() {
   else if (page === 'encounter') body = <Encounter key={id ?? ''} to={id} rep={rep} />
   else body = redirect ? null : (
       loadKing().intro ? (
-        <HomeHub rep={rep} progress={progress} puzzles={puzzles} player={player} />
+        <HomeHub rep={rep} progress={progress} puzzles={puzzles} player={player} onPuzzlesAdded={() => setBotFound((n) => n + 1)} />
       ) : (
         <KingHome>
-          <HomeHub rep={rep} progress={progress} puzzles={puzzles} player={player} />
+          <HomeHub rep={rep} progress={progress} puzzles={puzzles} player={player} onPuzzlesAdded={() => setBotFound((n) => n + 1)} />
         </KingHome>
       )
     )

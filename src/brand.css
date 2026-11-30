@@ -651,3 +651,52 @@ html .ch-done b { font-size: 20px; font-weight: 900; }
 html .ch-cta { display: grid; gap: 8px; padding: 16px; border-radius: 20px; background: #fff; border: 2px solid #e5e5e5; border-bottom-width: 4px; }
 html .ch-cta b { font-size: 18px; font-weight: 900; }
 html .ch-cta span { font-weight: 700; font-size: 13.5px; color: #555; }
+
+/* ======================================================================================
+   11. Start page: "Your last game" as the big card on top (Lu, 30.11.: instead of the world map)
+   ====================================================================================== */
+/* the card takes the room it needs; the cards below keep at least their old size, the page scrolls if a phone is short */
+html .hub { overflow-y: auto; }
+html .hub .hub-bento { flex: 1 0 290px; }
+html .lg-card { flex: none; display: grid; gap: 8px; padding: 12px 14px; border-radius: 22px; background: #fff; border: 2px solid #e5e5e5; border-bottom-width: 4px; color: var(--b-text); cursor: pointer; }
+html .lg-card.win { border-color: var(--b-green); border-bottom-color: var(--b-green-d); }
+html .lg-card.loss { border-color: var(--b-red); border-bottom-color: var(--b-red-d); }
+html .lg-top { display: flex; justify-content: space-between; align-items: center; }
+html .lg-top h3 { margin: 0; font-size: 11px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: var(--b-muted); }
+html .lg-top a { font-size: 12px; font-weight: 900; color: var(--b-blue-d); text-decoration: none; }
+html .lg-head { display: grid; gap: 1px; }
+html .lg-head b { font-size: 22px; font-weight: 900; line-height: 1.1; }
+html .lg-card.win .lg-head b { color: var(--b-green-d); }
+html .lg-card.loss .lg-head b { color: var(--b-red-d); }
+html .lg-head small { font-size: 12.5px; font-weight: 700; color: var(--b-muted); }
+html .hub .lg-rings { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
+html .lg-rings .double-ring { width: 112px; height: 112px; display: block; }
+html .lg-legend { display: grid; gap: 4px; font-size: 13.5px; font-weight: 800; min-width: 0; }
+html .lg-legend > span { display: flex; align-items: center; gap: 6px; }
+html .lg-legend i { width: 10px; height: 10px; border-radius: 50%; flex: none; display: inline-block; }
+html .lg-legend b { font-weight: 900; min-width: 14px; text-align: right; font-variant-numeric: tabular-nums; }
+html .lg-legend .lg-phases { flex-wrap: wrap; gap: 4px 9px; font-size: 11.5px; font-weight: 700; color: var(--b-muted); margin-top: 2px; }
+html .lg-phases em { font-style: normal; display: inline-flex; align-items: center; gap: 4px; }
+html .lg-phases i { width: 7px; height: 7px; }
+html .lg-legend .lg-acc { font-size: 12.5px; font-weight: 800; color: var(--b-text); display: block; margin-top: 2px; }
+html .lg-acc small { font-size: 11.5px; color: var(--b-muted); font-weight: 700; }
+html .lg-tip { display: flex; gap: 8px; align-items: flex-start; padding: 9px 11px; border-radius: 14px; background: var(--b-sun-t); font-size: 13px; font-weight: 700; line-height: 1.3; }
+html .lg-tip > span:first-child { font-size: 17px; line-height: 1.1; }
+html .lg-tip b { display: block; font-weight: 900; font-size: 13.5px; }
+html .hub .lg-worst { display: flex; align-items: center; gap: 8px; padding: 8px 11px; border-radius: 14px; background: var(--b-bg-soft); border: 2px solid var(--b-line); font-size: 13.5px; font-weight: 700; cursor: pointer; }
+html .lg-worst > span:nth-child(2) { flex: 1; min-width: 0; }
+html .lg-worst b { font-weight: 900; }
+html .lg-worst .lg-san { color: var(--b-green-d); }
+html .lg-tag { font-size: 10px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--b-red); border-radius: 8px; padding: 3px 7px; white-space: nowrap; }
+html .lg-do { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+html .hub .lg-go { background: var(--b-green); color: #fff; border: 0; border-bottom: 4px solid var(--b-green-d); border-radius: 14px; font-weight: 900; font-size: 13.5px; padding: 10px 13px; text-transform: uppercase; letter-spacing: .02em; cursor: pointer; }
+html .hub .lg-go:disabled { opacity: .7; }
+html .hub .lg-more { background: #fff; color: var(--b-blue-d); border: 2px solid var(--b-line); border-bottom-width: 4px; border-radius: 14px; font-weight: 900; font-size: 13px; padding: 8px 11px; cursor: pointer; }
+html .lg-more small { font-weight: 700; color: var(--b-muted); }
+html .hub .lg-full { margin-left: auto; background: none; border: 0; color: var(--b-grape-d); font-weight: 900; font-size: 13.5px; padding: 8px 2px; cursor: pointer; }
+html .lg-note { margin: 0; font-size: 14px; font-weight: 700; color: var(--b-muted); }
+html .lg-busy { display: grid; gap: 6px; padding: 6px 0 4px; }
+html .lg-busy b { font-size: 16px; font-weight: 900; }
+html .lg-busy i { display: block; height: 12px; border-radius: 99px; background: var(--b-line); overflow: hidden; }
+html .lg-busy em { display: block; height: 100%; background: var(--b-green); border-radius: 99px; transition: width .3s; }
+html .lg-busy small { font-size: 12px; font-weight: 700; color: var(--b-muted); }

@@ -5,7 +5,7 @@ import { go } from '../hooks/useHashRoute'
 import { recentRapid } from '../lib/analyzer'
 import type { ChessComGame } from '../lib/chesscom'
 import { LEVEL_SOURCE, levelOf } from '../lib/gameLevel'
-import { loadReview, momentPuzzles, reviewGame, saveReview, type Moment, type Review } from '../lib/review'
+import { loadReview, momentPuzzles, reviewShared, type Moment, type Review } from '../lib/review'
 import { putPuzzle, type Puzzle } from '../lib/db'
 import { getName } from '../lib/profile'
 import { challengeLink, share } from '../lib/together'
@@ -41,15 +41,17 @@ export function GameReview({ player, puzzles, onPuzzlesAdded }: { player: string
   useEffect(() => {
     if (!needs || !game) return
     let gone = false
-    reviewGame(game, player, DEPTH, (ply, plies) => !gone && setBusy({ uuid: game.uuid, ply, plies }))
+    // shared with the start page card: one check per game, saved on this phone when it is done
+    const run = reviewShared(game, player, DEPTH, (ply, plies) => !gone && setBusy({ uuid: game.uuid, ply, plies }))
+    run.done
       .then((r) => {
-        saveReview(r)
         if (!gone) setDone((d) => ({ ...d, [r.uuid]: r }))
       })
       .catch(() => {})
       .finally(() => !gone && setBusy(null))
     return () => {
       gone = true
+      run.leave()
     }
   }, [needs, game, player])
   const progress = busy && busy.uuid === game?.uuid ? busy : needs ? { ply: 0, plies: 1 } : null

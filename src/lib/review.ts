@@ -138,6 +138,35 @@ export async function reviewGame(g: ChessComGame, player: string, depth = 14, on
   }
 }
 
+// The same game checked from two places (the start page card and #/last-game, Lu 30.11.) runs only once: a second
+// caller joins the running check and gets its progress too.
+const running = new Map<string, { p: Promise<Review>; ply: number; plies: number; subs: Set<(ply: number, plies: number) => void> }>()
+export function reviewShared(g: ChessComGame, player: string, depth = 14, onPly?: (ply: number, plies: number) => void): { done: Promise<Review>; leave: () => void } {
+  const key = `${g.uuid}:${depth}`
+  let run = running.get(key)
+  if (!run) {
+    const r: { p: Promise<Review>; ply: number; plies: number; subs: Set<(ply: number, plies: number) => void> } = { p: null as unknown as Promise<Review>, ply: 0, plies: 1, subs: new Set() }
+    r.p = reviewGame(g, player, depth, (ply, plies) => {
+      r.ply = ply
+      r.plies = plies
+      for (const f of r.subs) f(ply, plies)
+    })
+      .then((rv) => {
+        saveReview(rv)
+        return rv
+      })
+      .finally(() => running.delete(key))
+    running.set(key, r)
+    run = r
+  }
+  const me = run
+  if (onPly) {
+    me.subs.add(onPly)
+    onPly(me.ply, me.plies)
+  }
+  return { done: me.p, leave: () => onPly && me.subs.delete(onPly) }
+}
+
 // one review per game on this device (the analysis takes a minute – do it once)
 const KEY = 'hoppy-reviews'
 export function loadReview(uuid: string, depth: number): Review | null {
