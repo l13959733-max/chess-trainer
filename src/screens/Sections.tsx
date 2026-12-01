@@ -216,7 +216,7 @@ function SidePage({ side, rep, puzzles, player }: { side: Side; rep: Rep; puzzle
         <div>
           <small>You with {name}</small>
           <b>{win == null ? '–' : `${Math.round(win * 100)}% won`}</b>
-          <span>{mine.length ? `${mine.length} rapid games` : G ? 'No rapid games yet' : 'Loading your games …'}</span>
+          <span>{!player ? 'Connect chess.com for your numbers' : mine.length ? `${mine.length} rapid games` : G ? 'No rapid games yet' : 'Loading your games …'}</span>
         </div>
         <button type="button" onClick={() => go('progress')}>Stats ›</button>
       </div>
@@ -258,7 +258,9 @@ function ProgressTab({ player, puzzles }: { player: string; puzzles: Puzzle[] })
       <div className="lg-card all pn-progress-card"><ProgressSide player={player} puzzles={puzzles} /></div>
       <button type="button" className="pn-update" onClick={() => go(hasOwnPlayer() ? 'connect/read' : 'connect')}>
         <span aria-hidden="true">🔄</span>
-        <span><b>Update the analysis</b><small>Hoppy checks your newest chess.com games</small></span>
+        {player
+          ? <span><b>Update the analysis</b><small>Hoppy checks your newest chess.com games</small></span>
+          : <span><b>Connect chess.com</b><small>Hoppy checks your games and finds your mistakes</small></span>}
         <i>GO</i>
       </button>
       <Groups k="progress-deeper" groups={[

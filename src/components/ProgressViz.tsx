@@ -3,6 +3,7 @@ import { go } from '../hooks/useHashRoute'
 import { useGames } from '../hooks/useGames'
 import type { Puzzle } from '../lib/db'
 import { sessions, stats, weekly, windows, type Kind, type PGame, type Range } from '../lib/progressStats'
+import { ConnectNote } from './ConnectNote'
 
 // The visual Progress page (prototype, Lu 25.11.2026: "Statistik visuell, alles"): at a glance where, how and when you
 // got better or worse – Hoppy's sentence, four numbers with their trend, "better or worse?" in mistakes per 10 games,
@@ -19,6 +20,7 @@ export function ProgressViz({ player, puzzles }: { player: string; puzzles: Puzz
   const [range, setRange] = useState<Range>('3m')
   const [tab, setTab] = useState<Tab>('overview')
   const [color, setColor] = useState<'w' | 'b'>('w')
+  if (!player) return <ConnectNote />
   if (!G) return <p className="pv-note">{failed ? 'chess.com did not answer. Try again later.' : 'Loading your games from chess.com …'}</p>
   if (!G.length) return <p className="pv-note">No rapid games on chess.com yet.</p>
   const w = windows(G, range)

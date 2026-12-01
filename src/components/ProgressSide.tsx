@@ -6,6 +6,7 @@ import { analyzeOnly } from '../lib/analyzer'
 import type { Puzzle } from '../lib/db'
 import { BLOCK, blocks, ratingLine, trend, weakestNow, type Trend } from '../lib/progressBlocks'
 import { CATEGORY } from '../lib/weakness'
+import { ConnectNote } from './ConnectNote'
 
 // The "Progress" side of the big card on the start page (Lu, 01.12.2026: "da sollte man den Fortschritt sehen";
 // progress after games, not after time – Lu, 07.11.). Your rating line, your last 20 games against the 20 before
@@ -22,6 +23,7 @@ export function ProgressSide({ player, puzzles }: { player: string; puzzles: Puz
   const w = b ? weakestNow(b) : null
   const running = analyzer.status === 'running' || analyzer.status === 'loading'
 
+  if (!player) return <ConnectNote compact />
   if (!G || !b) return <p className="lg-note">{failed ? 'chess.com did not answer. Try again later.' : 'Loading your games from chess.com …'}</p>
   if (!b.now.games.length) return <p className="lg-note">No rapid games yet.</p>
 

@@ -3,12 +3,23 @@ export const USERNAME = 'l0o2' // Lu, the default player
 const API = 'https://api.chess.com/pub/player/'
 const PLAYER_KEY = 'chess-trainer-player'
 
-// Whose games this device analyses (each phone can have its own player, e.g. Lu's girlfriend johanzii)
+// Whose games this device analyses (each phone can have its own player, e.g. Lu's girlfriend johanzii).
+// No account chosen → '' (UX check 01.12.: a stranger must never get Lu's games). Phones that were set up
+// before keep Lu's account: keepOldPlayer() writes it once, so nothing changes there.
 export function getPlayer(): string {
   try {
-    return localStorage.getItem(PLAYER_KEY) || USERNAME
+    return localStorage.getItem(PLAYER_KEY) || ''
   } catch {
-    return USERNAME
+    return ''
+  }
+}
+
+// Once at start: a phone that already has a name but never chose a player used Lu's account until now – keep it
+export function keepOldPlayer(named: boolean) {
+  try {
+    if (named && !localStorage.getItem(PLAYER_KEY)) localStorage.setItem(PLAYER_KEY, USERNAME)
+  } catch {
+    // storage blocked: this visit runs without an account
   }
 }
 
@@ -79,6 +90,7 @@ export interface ChessComGame {
 }
 
 export async function fetchArchives(user = USERNAME): Promise<string[]> {
+  if (!user) return [] // no chess.com account on this phone: no games, no request
   const res = await fetch(`${API}${user}/games/archives`)
   if (!res.ok) throw new Error(`chess.com answered ${res.status} for the archive list`)
   return (await res.json()).archives as string[]

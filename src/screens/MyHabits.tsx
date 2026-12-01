@@ -11,6 +11,7 @@ import { dayNumber, loadResults } from '../lib/threatcheck'
 import { mineOf } from '../lib/trainingToday'
 import { openFrom } from '../lib/returnTo'
 import type { Category } from '../lib/weakness'
+import { ConnectNote } from '../components/ConnectNote'
 
 // #/my-habits – the one door to what to work on (prototype first, Lu 01.12.2026: "wie würde das aussehen, bau mir einen Prototypen"). One card per habit,
 // measured game by game in your last 20 rapid games (lib/habits.ts). Good habits: kept in 70 % of the games – a
@@ -128,7 +129,8 @@ export function MyHabits({ player, puzzles, focus }: { player: string; puzzles: 
           <h1>My habits</h1>
         </header>
         <div className="pn-scroll">
-          {!G && <p className="pv-note">{failed ? 'chess.com did not answer. Try again later.' : 'Loading your games from chess.com …'}</p>}
+          {!player && <ConnectNote />}
+          {player && !G && <p className="pv-note">{failed ? 'chess.com did not answer. Try again later.' : 'Loading your games from chess.com …'}</p>}
           {G && (
             <div className="hb-hello">
               <Mascot mood={work.length > good.length ? 'happy' : 'cheer'} />

@@ -10,6 +10,7 @@ import { loadReview, momentPuzzles, reviewShared, type MomentKind, type Review }
 import { CATEGORY, phaseOf, type Category } from '../lib/weakness'
 import { KIND, buildGames, openingName } from '../lib/progressStats'
 import { gameHabits } from '../lib/habits'
+import { ConnectNote } from './ConnectNote'
 
 // The big card on top of the start page (Lu, 30.11.2026: "ganz oben in die große Karte – nicht mehr die World Map,
 // sondern eine ausführliche Analyse von meinem letzten Spiel auf chess.com, Verbesserungsvorschläge und Übungen
@@ -186,8 +187,10 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
   if (!review) {
     return card(
       <>
-        {strip}
-        {failed ? (
+        {player && strip}
+        {!player ? (
+          <ConnectNote compact />
+        ) : failed ? (
           <p className="lg-note">chess.com did not answer. Tap to try again.</p>
         ) : game === null ? (
           <p className="lg-note">No finished rapid game on chess.com yet. Play one – Hoppy checks it here.</p>

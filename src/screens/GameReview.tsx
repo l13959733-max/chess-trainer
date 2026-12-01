@@ -10,6 +10,7 @@ import { loadReview, momentPuzzles, reviewShared, type Moment, type Review } fro
 import { putPuzzle, type Puzzle } from '../lib/db'
 import { getName } from '../lib/profile'
 import { challengeLink, share } from '../lib/together'
+import { ConnectNote } from '../components/ConnectNote'
 
 // #/review – "Your last game" (Lu, 28.11.2026): pick one of your newest rapid games, Hoppy checks every move and says
 // how strong the game was (estimate), what went wrong and why, the better move, and three tips.
@@ -91,7 +92,8 @@ export function GameReview({ player, puzzles, onPuzzlesAdded, uuid }: { player: 
           <h1>Your last game</h1>
         </header>
         <div className="pn-scroll">
-          {!games && <p className="pv-note">{failed ? 'chess.com did not answer. Try again later.' : 'Loading your games from chess.com …'}</p>}
+          {!player && <ConnectNote />}
+          {player && !games && <p className="pv-note">{failed ? 'chess.com did not answer. Try again later.' : 'Loading your games from chess.com …'}</p>}
           {games && !games.length && <p className="pv-note">No finished rapid games on chess.com yet.</p>}
           {games && games.length > 1 && (
             <div className="rv-pick" role="group" aria-label="Pick a game">

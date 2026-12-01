@@ -9,7 +9,7 @@ import { useAnalyzer } from './hooks/useAnalyzer'
 import { useProgress } from './hooks/useProgress'
 import { usePuzzles } from './hooks/usePuzzles'
 import { useRepertoire } from './hooks/useRepertoire'
-import { getPlayer } from './lib/chesscom'
+import { getPlayer, keepOldPlayer } from './lib/chesscom'
 import { getName } from './lib/profile'
 import type { Puzzle } from './lib/db'
 import { isDbBlocked } from './lib/db'
@@ -86,6 +86,9 @@ import { CATEGORY, otherKindOf, phaseOf } from './lib/weakness'
 import './App.css'
 // THE one design (Lu, 25.11.2026): loaded last, maps every older look onto one Duolingo-style system
 import './brand.css'
+
+// phones set up before 01.12. keep Lu's chess.com account (before the first getPlayer)
+keepOldPlayer(!!getName())
 
 function App() {
   const rep = useRepertoire()

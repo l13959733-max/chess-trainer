@@ -922,3 +922,10 @@ html .hub .hub-side.b .hub-pill { background: transparent; color: #fff; border-c
 html .app-back { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; background: #fff; color: var(--b-text); border: 2px solid #e5e5e5; border-bottom-width: 4px; border-radius: 14px; font-size: 20px; font-weight: 900; cursor: pointer; }
 html .app-back-float { position: absolute; z-index: 30; top: calc(10px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); box-shadow: 0 4px 12px rgba(43, 33, 64, .18); }
 html .dia-head .app-back { margin-bottom: 8px; }
+
+/* ---------- no chess.com account yet: the friendly next step (UX check 01.12.) ---------- */
+html .connect-note { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding: 4px 0; }
+html .connect-note b { font-size: 17px; font-weight: 900; color: var(--b-text); }
+html .connect-note span { font-size: 14px; font-weight: 600; color: var(--b-muted); line-height: 1.4; }
+html .connect-note button { margin-top: 6px; }
+html .connect-note.compact b { font-size: 15px; }
