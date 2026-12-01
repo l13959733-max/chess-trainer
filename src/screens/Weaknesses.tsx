@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { DoubleRing, type RingPart } from '../components/RingChart'
 import { Mascot } from '../components/Mascot'
 import { go } from '../hooks/useHashRoute'
+import { backOr } from '../lib/returnTo'
 import type { Puzzles } from '../hooks/usePuzzles'
 import { CATEGORY, OTHER_KIND, otherKindOf, phaseOf, type Category, type OtherKind, type Phase } from '../lib/weakness'
 
@@ -69,7 +70,7 @@ export function Weaknesses({ puzzles, player }: { puzzles: Puzzles; player: stri
   return (
     <div className="screen">
       <div className="screen-head">
-        <button type="button" className="back" onClick={() => go('')} aria-label="Back to overview">←</button>
+        <button type="button" className="back" onClick={() => go(backOr('weaknesses', ''))} aria-label="Back">←</button>
         <div>
           <div className="eyebrow">{player} · {list.length} mistakes from your games</div>
           <h2>My weaknesses</h2>

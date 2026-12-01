@@ -9,9 +9,10 @@ import type { Puzzle } from '../lib/db'
 import { WINDOW, habitResults, type HabitId, type HabitResult, type Step } from '../lib/habits'
 import { dayNumber, loadResults } from '../lib/threatcheck'
 import { mineOf } from '../lib/trainingToday'
+import { openFrom } from '../lib/returnTo'
 import type { Category } from '../lib/weakness'
 
-// #/my-habits – PROTOTYPE (Lu, 01.12.2026: "wie würde das aussehen, bau mir einen Prototypen"). One card per habit,
+// #/my-habits – the one door to what to work on (prototype first, Lu 01.12.2026: "wie würde das aussehen, bau mir einen Prototypen"). One card per habit,
 // measured game by game in your last 20 rapid games (lib/habits.ts). Good habits: kept in 70 % of the games – a
 // streak and a reward (shown, not paid out yet). The others: the rule and ONE training path – see it → stop it →
 // use it – that leads into the exercises the app already has. Nothing else in the app is changed by this page.
@@ -125,7 +126,6 @@ export function MyHabits({ player, puzzles }: { player: string; puzzles: Puzzle[
         <header className="pn-head">
           <button type="button" className="pn-back" onClick={() => go('analyses')} aria-label="Back to your analyses">←</button>
           <h1>My habits</h1>
-          <span className="hb-proto">Prototype</span>
         </header>
         <div className="pn-scroll">
           {!G && <p className="pv-note">{failed ? 'chess.com did not answer. Try again later.' : 'Loading your games from chess.com …'}</p>}
@@ -169,6 +169,23 @@ export function MyHabits({ player, puzzles }: { player: string; puzzles: Puzzle[
             </section>
           )}
           {G && !results.length && <p className="pv-note">Not enough games yet – a habit needs at least 8 games.</p>}
+          {/* Stufe 1 (Lu, 01.12.): the pages from before stay as they are, here is their one door */}
+          <section className="hb-sec">
+            <h2>🔎 More details</h2>
+            <div className="hb-more">
+              {[
+                { to: 'weaknesses', icon: '🧩', title: 'All mistake kinds', sub: 'Every kind with its rule, the phases, the slower mistakes' },
+                { to: 'check', icon: '🔍', title: 'Opening report', sub: 'Where you leave your book · your chess today' },
+                { to: 'accuracy', icon: '📊', title: 'How Hoppy counts', sub: 'Three ways to score a game, side by side' },
+              ].map((x) => (
+                <button key={x.to} type="button" onClick={() => { openFrom('my-habits', x.to); go(x.to) }}>
+                  <span aria-hidden="true">{x.icon}</span>
+                  <span><b>{x.title}</b><small>{x.sub}</small></span>
+                  <span aria-hidden="true">›</span>
+                </button>
+              ))}
+            </div>
+          </section>
           <p className="hb-foot">Each dot is one game, the newest on the right: green = kept, red = broken. Only finished rapid games from chess.com count.</p>
         </div>
       </div>

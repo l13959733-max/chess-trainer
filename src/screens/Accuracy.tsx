@@ -2,6 +2,7 @@
 // and every step behind them when you tap a game. Lu decides afterwards which number the app shows.
 import { useRef, useState } from 'react'
 import { go } from '../hooks/useHashRoute'
+import { backOr } from '../lib/returnTo'
 import { SAFE_CP } from '../lib/accuracy'
 import { loadScores, scoreRecent, type ScoredGame } from '../lib/scores'
 
@@ -32,7 +33,7 @@ export function Accuracy({ player }: { player: string }) {
   return (
     <div className="screen accuracy">
       <div className="screen-head">
-        <button type="button" className="back" onClick={() => go('today')} aria-label="Back">←</button>
+        <button type="button" className="back" onClick={() => go(backOr('accuracy', 'today'))} aria-label="Back">←</button>
         <div>
           <div className="eyebrow">Test · your finished rapid games</div>
           <h2>How well did I play?</h2>

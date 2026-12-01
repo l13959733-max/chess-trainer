@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Avatar } from '../components/KingArt'
 import { go } from '../hooks/useHashRoute'
+import { backOr } from '../lib/returnTo'
 import { useAnalyzer } from '../hooks/useAnalyzer'
 import type { Repertoire } from '../hooks/useRepertoire'
 import { analyzeOnly, pause, recentRapid } from '../lib/analyzer'
@@ -60,7 +61,7 @@ export function ChessCheck({ rep }: { rep: Repertoire }) {
 function Head({ title }: { title: string }) {
   return (
     <div className="screen-head">
-      <button type="button" className="back" onClick={() => go('today')} aria-label="Back to Daily">←</button>
+      <button type="button" className="back" onClick={() => go(backOr('check', 'today'))} aria-label="Back">←</button>
       <div>
         <div className="eyebrow">Training Camp · chess check</div>
         <h2>{title}</h2>

@@ -24,3 +24,23 @@ export function backFromLine(): string | null {
 export function stationOrigin(): string | null {
   return origin?.startsWith('king/') ? origin : null
 }
+
+// A page opened from My habits (Lu, 01.12.: the old pages stay, My habits links to them) goes back there.
+// Kept in sessionStorage for exactly that page; read once.
+const BACK = 'hoppy-back-to'
+export function openFrom(from: string, to: string) {
+  try {
+    sessionStorage.setItem(BACK, JSON.stringify({ from, to }))
+  } catch {
+    // back goes to the page's usual place
+  }
+}
+export function backOr(page: string, usual: string): string {
+  try {
+    const b = JSON.parse(sessionStorage.getItem(BACK) ?? 'null') as { from: string; to: string } | null
+    sessionStorage.removeItem(BACK)
+    return b && b.to === page ? b.from : usual
+  } catch {
+    return usual
+  }
+}
