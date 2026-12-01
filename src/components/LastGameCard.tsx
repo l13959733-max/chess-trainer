@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { HabitBoard } from './HabitBoard'
 import { DoubleRing, type RingPart } from './RingChart'
 import { go } from '../hooks/useHashRoute'
 import { recentRapid } from '../lib/analyzer'
@@ -6,13 +7,16 @@ import type { ChessComGame } from '../lib/chesscom'
 import { putPuzzle, type Puzzle } from '../lib/db'
 import { loadReview, momentPuzzles, reviewShared, type MomentKind, type Review } from '../lib/review'
 import { CATEGORY, phaseOf, type Category } from '../lib/weakness'
-import { openingName } from '../lib/progressStats'
+import { KIND, buildGames, openingName } from '../lib/progressStats'
+import { gameHabits } from '../lib/habits'
 
 // The big card on top of the start page (Lu, 30.11.2026: "ganz oben in die große Karte – nicht mehr die World Map,
 // sondern eine ausführliche Analyse von meinem letzten Spiel auf chess.com, Verbesserungsvorschläge und Übungen
 // speziell, mit den Ringdiagrammen"). Everything here already exists in the app: the check of every move
 // (lib/review.ts, the same as #/last-game), the double ring (as on My weaknesses: outside what kind, inside when),
 // Hoppy's tips from the kinds of mistakes, and the game's mistakes as puzzles. "Full analysis" opens #/last-game.
+// 01.12. (Lu: "von der letzten Partie zu ALL rüberwischen"): two sides – this game, and all games (HabitBoard) –
+// switched by the tabs on top or by swiping; the game side shows which habits held in this game.
 
 const DEPTH = 14 // the same depth as #/last-game, so both share one check
 const GAMES = 10 // how far back you can pick
@@ -80,7 +84,28 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
   // the full analysis opens on the game picked here
   const open = () => go(game ? 'last-game/' + encodeURIComponent(game.uuid) : 'last-game')
   const prog = busy && busy.uuid === game?.uuid ? busy : null
-  const title = pick === 0 ? '🔎 Your last game' : '🔎 An earlier game'
+  const [view, setView] = useState<'game' | 'all'>('game')
+  const [seenAll, setSeenAll] = useState(false) // the all-games side stays loaded once opened
+  const show = (v: 'game' | 'all') => {
+    setView(v)
+    if (v === 'all') setSeenAll(true)
+  }
+  // swipe left = all games, right = this game (not on the strip of games, which scrolls by itself)
+  const touch = useRef<{ x: number; y: number } | null>(null)
+  const swipe = {
+    onTouchStart: (e: React.TouchEvent) => {
+      touch.current = (e.target as HTMLElement).closest('.lg-pick') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }
+    },
+    onTouchEnd: (e: React.TouchEvent) => {
+      const t = touch.current
+      touch.current = null
+      if (!t) return
+      const dx = e.changedTouches[0].clientX - t.x
+      const dy = e.changedTouches[0].clientY - t.y
+      if (Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy)) return
+      show(dx < 0 ? 'all' : 'game')
+    },
+  }
 
   // your last games as a strip to swipe through (Lu, 30.11.: "eine kleine Durchscrollmöglichkeit")
   const strip = games && games.length > 1 && (
@@ -98,13 +123,31 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
           </button>
         )
       })}
+      <button type="button" className="lg-chip lg-chip-all" onClick={() => go('games')}>
+        <span className="lg-chip-r">All games ›</span>
+        <small>every game, checked</small>
+      </button>
+    </div>
+  )
+
+  const tabs = (
+    <div className="lg-tabs" role="tablist" aria-label="This game or all games">
+      <button type="button" role="tab" aria-selected={view === 'game'} onClick={() => show('game')}>{pick === 0 ? 'Last game' : 'Earlier game'}</button>
+      <button type="button" role="tab" aria-selected={view === 'all'} onClick={() => show('all')}>All games</button>
+      {view === 'game' && review && <a href={review.url} target="_blank" rel="noopener">chess.com ›</a>}
+    </div>
+  )
+  const card = (gamePane: React.ReactNode) => (
+    <div className={`lg-card ${view === 'game' ? review?.result ?? '' : 'all'}`} {...swipe}>
+      {tabs}
+      <div className="lg-pane" hidden={view !== 'game'}>{gamePane}</div>
+      {seenAll && <div className="lg-pane" hidden={view !== 'all'}><HabitBoard player={player} puzzles={puzzles} /></div>}
     </div>
   )
 
   if (!review) {
-    return (
-      <div className="lg-card" role="button" tabIndex={0} onClick={open} onKeyDown={(e) => e.key === 'Enter' && open()}>
-        <div className="lg-top"><h3>{title}</h3></div>
+    return card(
+      <>
         {strip}
         {failed ? (
           <p className="lg-note">chess.com did not answer. Tap to try again.</p>
@@ -119,7 +162,7 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
         ) : (
           <p className="lg-note">Loading your last game from chess.com …</p>
         )}
-      </div>
+      </>,
     )
   }
 
@@ -139,13 +182,15 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
   const opening = game ? openingName(game.pgn) : null
   const res = review.result === 'win' ? 'You won' : review.result === 'draw' ? 'Draw' : 'You lost'
   const date = new Date(review.endTime * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  // the habits of this game (Lu, 01.12.: "Threat not seen clever einbauen"): the same habits as My habits, judged on
+  // this one game – its mistakes and blunders (the ones that become puzzles), its first moves and its clock
+  const pg = game ? buildGames([game], player, [], [])[0] : undefined
+  const habits = pg
+    ? gameHabits({ ...pg, analysed: true, mistakes: toPractise.map((p) => ({ move: Math.floor(p.ply / 2) + 1, kind: KIND[p.category ?? 'other'], phase: 'm', clock: null })) }).sort((a, b) => Number(a.kept) - Number(b.kept))
+    : []
 
-  return (
-    <div className={`lg-card ${review.result}`}>
-      <div className="lg-top">
-        <h3>{title}</h3>
-        <a href={review.url} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>chess.com ›</a>
-      </div>
+  return card(
+    <>
       {strip}
       <div className="lg-head">
         <b>{res}</b>
@@ -172,6 +217,17 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
           <span className="lg-acc"><b>{review.accuracy == null ? '–' : Math.round(review.accuracy)}%</b> accuracy <small>· {review.opponent} {review.oppAccuracy == null ? '–' : Math.round(review.oppAccuracy)}%</small></span>
         </span>
       </button>
+
+      {habits.length > 0 && (
+        <div className="lg-habits">
+          <span className="lg-hl">Habits in this game</span>
+          {habits.map((h) => (
+            <button key={h.def.id} type="button" className={h.kept ? 'k' : 'x'} onClick={() => go('my-habits/' + h.def.id)} aria-label={`${h.def.title}: ${h.kept ? 'kept' : 'broken'} – open in My habits`}>
+              <i aria-hidden="true">{h.kept ? '✓' : '✗'}</i>{h.def.title}
+            </button>
+          ))}
+        </div>
+      )}
 
       {tip ? (
         <div className="lg-tip">
@@ -212,6 +268,6 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
         )}
         <button type="button" className="lg-full" onClick={open}>Full analysis ›</button>
       </div>
-    </div>
+    </>,
   )
 }

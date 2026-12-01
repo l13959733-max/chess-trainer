@@ -140,3 +140,11 @@ export function habitResult(def: HabitDef, games: PGame[], window = WINDOW): Hab
 export function habitResults(games: PGame[]): HabitResult[] {
   return HABITS.map((h) => habitResult(h, games)).filter((r): r is HabitResult => !!r)
 }
+
+// One game, every habit that game can say something about (Lu, 01.12.: the habits right in "Your last game").
+// "Clean games" is the sum of the others, so it is left out here.
+export function gameHabits(g: PGame): { def: HabitDef; kept: boolean }[] {
+  return HABITS.filter((h) => h.id !== 'clean')
+    .map((def) => ({ def, kept: def.kept(g) }))
+    .filter((x): x is { def: HabitDef; kept: boolean } => x.kept !== null)
+}

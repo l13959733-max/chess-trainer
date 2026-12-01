@@ -34,7 +34,7 @@ function markDone(to: string) {
   }
 }
 
-export function MyHabits({ player, puzzles }: { player: string; puzzles: Puzzle[] }) {
+export function MyHabits({ player, puzzles, focus }: { player: string; puzzles: Puzzle[]; focus?: string }) {
   const analyzer = useAnalyzer()
   const { G, failed } = useGames(player, puzzles, analyzer.analyzed)
   const results = useMemo(() => (G ? habitResults(G) : []), [G])
@@ -46,7 +46,7 @@ export function MyHabits({ player, puzzles }: { player: string; puzzles: Puzzle[
   const habits = results.filter((r) => r.def.id !== 'clean')
   const work = habits.filter((r) => !r.good).sort((a, b) => rate(a) - rate(b))
   const good = habits.filter((r) => r.good).sort((a, b) => rate(b) - rate(a))
-  const [open, setOpen] = useState<HabitId | null | undefined>(undefined)
+  const [open, setOpen] = useState<HabitId | null | undefined>(focus ? (focus as HabitId) : undefined) // #/my-habits/<id> opens that habit
   const shown = open === undefined ? work[0]?.def.id ?? null : open // the habit that costs the most is open at first
   const running = analyzer.status === 'running' || analyzer.status === 'loading'
   const mine = useMemo(() => mineOf(puzzles, player), [puzzles, player])

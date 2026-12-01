@@ -775,3 +775,50 @@ html .hb-more button > span:first-child { font-size: 22px; }
 html .hb-more button > span:nth-child(2) { flex: 1; min-width: 0; display: grid; }
 html .hb-more b { font-size: 15.5px; font-weight: 900; }
 html .hb-more small { font-size: 12.5px; font-weight: 700; color: var(--b-muted); }
+
+/* ---- the big card, 01.12.: two sides (this game | all games), habits of the game, the all-games board ---- */
+html .lg-tabs { display: flex; align-items: center; gap: 4px; }
+html .hub .lg-tabs button { border: 0; background: var(--b-bg-soft); color: var(--b-muted); font-weight: 900; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 7px 12px; border-radius: 99px; cursor: pointer; }
+html .hub .lg-tabs button[aria-selected="true"] { background: var(--b-text); color: #fff; }
+html .lg-tabs a { margin-left: auto; font-size: 12px; font-weight: 900; color: var(--b-blue-d); text-decoration: none; }
+html .lg-pane { display: grid; gap: 8px; animation: lg-in .22s ease-out; }
+html .lg-pane[hidden] { display: none !important; }
+@keyframes lg-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html .lg-pane { animation: none; } }
+html .lg-card.all { border-color: var(--b-grape); border-bottom-color: var(--b-grape-d); }
+html .hub .lg-chip-all { background: var(--b-bg-soft); border-style: dashed; align-content: center; }
+html .lg-chip-all .lg-chip-r { color: var(--b-grape-d); }
+html .lg-habits { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+html .lg-hl { width: 100%; font-size: 10.5px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--b-muted); }
+html .hub .lg-habits button { display: inline-flex; align-items: center; gap: 4px; border-radius: 99px; padding: 4px 10px 4px 5px; font-size: 12px; font-weight: 800; border: 2px solid var(--b-line); background: #fff; cursor: pointer; }
+html .lg-habits i { font-style: normal; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #fff; background: var(--b-green); }
+html .hub .lg-habits button.x { border-color: var(--b-red); background: var(--b-red-t); color: var(--b-red-d); }
+html .lg-habits button.x i { background: var(--b-red); }
+html .hub .lg-habits button.k { color: var(--b-muted); }
+html .hbd { display: grid; gap: 8px; }
+html .hbd-goal { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--b-grape-t); }
+html .hbd-goal > b { font-size: 30px; font-weight: 900; color: var(--b-grape-d); line-height: 1; font-variant-numeric: tabular-nums; }
+html .hbd-goal > b small { font-size: 15px; color: var(--b-muted); }
+html .hbd-goal > span { display: grid; font-size: 14.5px; font-weight: 900; line-height: 1.2; }
+html .hbd-goal > span small { font-size: 12px; font-weight: 700; color: var(--b-muted); }
+html .hbd-check { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 14px; background: var(--b-blue-t); font-size: 12.5px; font-weight: 800; }
+html .hbd-check > span { flex: 1; }
+html .hbd-check i { flex: 1; height: 10px; border-radius: 99px; background: #fff; overflow: hidden; }
+html .hbd-check em { display: block; height: 100%; background: var(--b-blue); }
+html .hub .hbd-check button { background: var(--b-blue); color: #fff; border: 0; border-bottom: 3px solid var(--b-blue-d); border-radius: 10px; padding: 6px 10px; font-weight: 900; font-size: 12px; text-transform: uppercase; cursor: pointer; }
+html .hbd-rows { display: grid; }
+html .hub .hbd-row { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1.5px solid var(--b-line); padding: 8px 2px; cursor: pointer; }
+html .hub .hbd-row:last-child { border-bottom: 0; }
+html .hbd-ic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 17px; flex: none; background: var(--b-red-t); }
+html .hbd-row.good .hbd-ic { background: var(--b-green-t); }
+html .hbd-tx { flex: 1; min-width: 0; display: grid; }
+html .hbd-tx b { font-size: 14px; font-weight: 900; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html .hbd-tx small { font-size: 11.5px; font-weight: 700; color: var(--b-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html .hbd-row.bad .hbd-tx small { color: var(--b-red-d); }
+html .hbd-row.good .hbd-tx small { color: var(--b-green-d); }
+html .hbd-dots { display: flex; gap: 2.5px; flex: none; }
+html .hbd-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--b-red); }
+html .hbd-dots i.k { background: var(--b-green); }
+html .hbd-tr { width: 18px; text-align: center; font-weight: 900; font-size: 15px; color: var(--b-muted); flex: none; }
+html .hbd-tr.up { color: var(--b-green-d); } html .hbd-tr.down { color: var(--b-red-d); }
+html .hub .hbd-open { justify-self: end; }

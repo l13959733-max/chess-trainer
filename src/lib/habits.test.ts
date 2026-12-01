@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HABITS, castledEarly, habitResult } from './habits'
+import { HABITS, castledEarly, gameHabits, habitResult } from './habits'
 import type { PGame } from './progressStats'
 
 const game = (o: Partial<PGame> = {}): PGame => ({
@@ -41,5 +41,16 @@ describe('habits', () => {
   })
   it('too few games: no verdict', () => {
     expect(habitResult(H('guard'), [game(), game()])).toBeNull()
+  })
+})
+
+describe('the habits of one game', () => {
+  it('lists every habit the game can say something about, broken ones as broken', () => {
+    const g = game({ mistakes: [{ move: 14, kind: 'i', phase: 'm', clock: 2 }], clockMoves: [10, 10, 5, 3, 2] })
+    const r = Object.fromEntries(gameHabits(g).map((x) => [x.def.id, x.kept]))
+    expect(r).toEqual({ threat: false, guard: true, free: true, checks: true, castle: true, clock: false })
+  })
+  it('a game Hoppy has not checked only says what the moves and the clock say', () => {
+    expect(gameHabits(game({ analysed: false })).map((x) => x.def.id)).toEqual(['castle', 'clock'])
   })
 })

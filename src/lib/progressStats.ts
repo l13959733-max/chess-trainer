@@ -7,7 +7,7 @@ import type { GameRecord, Puzzle } from './db'
 import { phaseOf, type Category } from './weakness'
 
 export type Kind = 'h' | 'i' | 'u' | 't' | 'a' | 'f' | 'M' | 'm' | 'o'
-const KIND: Record<Category, Kind> = { 'hung-piece': 'h', 'ignored-threat': 'i', 'left-undefended': 'u', tactic: 't', 'allowed-mate': 'a', 'free-piece': 'f', 'missed-mate': 'M', 'missed-tactic': 'm', other: 'o' }
+export const KIND: Record<Category, Kind> = { 'hung-piece': 'h', 'ignored-threat': 'i', 'left-undefended': 'u', tactic: 't', 'allowed-mate': 'a', 'free-piece': 'f', 'missed-mate': 'M', 'missed-tactic': 'm', other: 'o' }
 
 export interface Mistake {
   move: number // move number (1, 2, …)
