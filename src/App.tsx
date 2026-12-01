@@ -64,6 +64,7 @@ const Workout = lazy(() => import('./screens/Workout').then((m) => ({ default: m
 const WheelTest = lazy(() => import('./screens/WheelTest').then((m) => ({ default: m.WheelTest })))
 const SectionPage = lazy(() => import('./screens/Sections').then((m) => ({ default: m.SectionPage })))
 const OpeningPath = lazy(() => import('./screens/OpeningPath').then((m) => ({ default: m.OpeningPath })))
+const MyHabits = lazy(() => import('./screens/MyHabits').then((m) => ({ default: m.MyHabits })))
 const GameReview = lazy(() => import('./screens/GameReview').then((m) => ({ default: m.GameReview })))
 const Together = lazy(() => import('./screens/Together').then((m) => ({ default: m.Together })))
 const Challenge = lazy(() => import('./screens/Challenge').then((m) => ({ default: m.Challenge })))
@@ -224,6 +225,7 @@ function App() {
     body = <SectionPage key={page} section={page} player={player} puzzles={puzzles.puzzles} progress={progress} rep={rep} />
   else if (page === 'wheel') body = <WheelTest />
   else if (page === 'opening' && id) body = <OpeningPath key={id} id={decodeURIComponent(id)} rep={rep} player={player} puzzles={puzzles.puzzles} />
+  else if (page === 'my-habits') body = <MyHabits player={player} puzzles={puzzles.puzzles} />
   else if (page === 'last-game') body = <GameReview key={id ?? ''} uuid={id ? decodeURIComponent(id) : undefined} player={player} puzzles={puzzles.puzzles} onPuzzlesAdded={() => setBotFound((n) => n + 1)} />
   else if (page === 'together') body = <Together progress={progress} puzzles={puzzles.puzzles} player={player} />
   else if (page === 'diary') body = <Diary />

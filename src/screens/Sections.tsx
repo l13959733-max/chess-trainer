@@ -287,6 +287,7 @@ function Analyses({ puzzles, player }: { puzzles: Puzzle[]; player: string }) {
           { to: hasOwnPlayer() ? 'games' : 'connect', icon: '📋', title: 'Your chess.com games', description: 'Every finished game, checked by Hoppy' },
         ] },
         { title: 'What to work on', rows: [
+          { to: 'my-habits', icon: '🧭', title: 'My habits (prototype)', description: 'Good habits rewarded, bad ones trained' },
           { to: 'weaknesses', icon: '🧩', title: 'My weaknesses', description: 'Your mistakes by kind – rules and training' },
           { to: 'check', icon: '🔍', title: 'Chess check', description: 'What costs you points?' },
           { to: 'accuracy', icon: '📊', title: 'How well did I play? (test)', description: 'Three ways to score your games' },
