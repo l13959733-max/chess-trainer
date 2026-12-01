@@ -868,3 +868,31 @@ html .hub .lg-extra .lg-more { justify-self: start; }
 html .hb-steps { position: relative; gap: 10px; }
 html .hb-steps::before { content: ""; position: absolute; left: 26px; top: 28px; bottom: 28px; width: 4px; border-radius: 2px; background: var(--b-grape); opacity: .45; z-index: 1; }
 html .hb-n { position: relative; z-index: 2; }
+
+/* ======================================================================================
+   13. Colour: two calm colours, one that leads (prototype, Lu 01.12. – reel by emilion.builds: "Zwei Farben bringen
+   Ruhe rein. Erst die dritte entscheidet, wohin deine Besucher schauen und klicken.")
+   On the big card: white + the soft grey-violet for every box; GREEN only for the one thing to do. Red and green as
+   signals stay small (a dot, a word), never a whole surface. The data (the ring) keeps its colours.
+   ====================================================================================== */
+html .lg-card, html .lg-card.win, html .lg-card.loss, html .lg-card.all { border-color: #e5e5e5; border-bottom-color: #e5e5e5; }
+html .lg-open { background: var(--b-bg-soft); }
+html .lg-open b { color: var(--b-text); }
+html .lg-tip { background: var(--b-bg-soft); }
+html .lg-tag { background: none; color: var(--b-red-d); padding: 0; letter-spacing: .04em; }
+html .hub .lg-worst { background: #fff; }
+html .hub .lg-habits button.x { border-color: var(--b-line); background: #fff; color: var(--b-text); }
+html .hub .lg-habits button.k { border-color: var(--b-line); }
+html .lg-habits button.k i { background: none; color: var(--b-green-d); }
+html .lg-cc, html .lg-tabs a { color: var(--b-muted); }
+html .pg-cmp { background: var(--b-bg-soft); }
+html .pg-spark .line { stroke: var(--b-text); opacity: .75; }
+html .pg-spark .area { fill: var(--b-bg-soft); }
+html .pg-spark .dot { fill: var(--b-text); }
+html .hub .lg-chip[aria-pressed="true"] { background: var(--b-bg-soft); border-color: var(--b-text); border-bottom-color: var(--b-text); }
+html .hub .gl-filt button[aria-selected="true"] { background: var(--b-text); border-color: var(--b-text); color: #fff; }
+html .lg-full { color: var(--b-text) !important; }
+/* the Together strip: no ad-looking blue block (also "banner blindness" from the reel before) */
+html .hub .hub-together i { background: #fff; color: var(--b-blue-d); border: 2px solid var(--b-line); border-bottom-width: 3px; }
+html .hub .gl-filt button small { font-weight: 800; opacity: .7; font-size: 11px; }
+html .gl-note { margin: 0; font-size: 12px; font-weight: 700; color: var(--b-muted); }
