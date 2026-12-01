@@ -930,7 +930,8 @@ html .connect-note span { font-size: 14px; font-weight: 600; color: var(--b-mute
 html .connect-note .connect-btn { margin-top: 6px; background: #fff; color: var(--b-blue-d); border: 2px solid var(--b-line); border-bottom-width: 4px; border-radius: 14px; padding: 10px 16px; font-weight: 900; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
 html .connect-note .connect-btn:active { border-bottom-width: 2px; transform: translateY(2px); }
 html .connect-note.compact b { font-size: 15px; }
-html .hub-start { margin: 4px 0 14px; font-size: 18px; padding-block: 16px; }
+html .hub-start { margin: 4px 0 14px; font-size: 18px; padding-block: 16px; display: flex; justify-content: center; align-items: center; text-align: center; }
+html .hub .hub-daily .hub-pill { white-space: nowrap; } /* "Solve →" on one line (Lu, 01.12.) */
 
 /* ---------- ONE header (UX check 01.12., Entwurf): pages with their own ← header no longer get the extra
    "Hoppy · 🔊 · Settings" bar on top (Settings is in the Profile). The sound button stays, top right in that header. ---------- */
