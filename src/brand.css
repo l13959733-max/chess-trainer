@@ -803,3 +803,26 @@ html .hub .hbd-check button { background: var(--b-blue); color: #fff; border: 0;
 
 html .lg-cc { float: right; margin-top: 6px; font-size: 12px; font-weight: 900; color: var(--b-blue-d); text-decoration: none; }
 html .hub .lg-tabs button { padding: 7px 10px; }
+/* the list of all games under the big card (01.12.) – like Your games */
+html .gl { flex: none; display: grid; gap: 8px; padding: 12px 14px; border-radius: 22px; background: #fff; border: 2px solid #e5e5e5; border-bottom-width: 4px; }
+html .gl-hd { display: grid; gap: 8px; }
+html .gl-hd h2 { margin: 0; font-size: 13px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--b-muted); }
+html .gl-hd h2 small { font-size: 13px; }
+html .gl-filt { display: flex; gap: 5px; flex-wrap: wrap; }
+html .hub .gl-filt button { border: 2px solid var(--b-line); background: #fff; color: var(--b-muted); font-weight: 900; font-size: 12.5px; padding: 5px 11px; border-radius: 99px; cursor: pointer; }
+html .hub .gl-filt button[aria-selected="true"] { background: var(--b-blue-t); border-color: var(--b-blue); color: var(--b-blue-d); }
+html .gl-list { display: grid; }
+html .hub .gl-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1.5px solid var(--b-line); border-radius: 0; box-shadow: none; padding: 9px 0; cursor: pointer; }
+html .hub .gl-row:last-child { border-bottom: 0; }
+html .gl-res { width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 13px; background: #b9b3c9; }
+html .gl-res.w { background: var(--b-green); } html .gl-res.l { background: var(--b-red); }
+html .gl-tx { flex: 1; min-width: 0; display: grid; }
+html .gl-tx b { font-size: 14px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html .gl-tx b small { font-weight: 700; color: var(--b-muted); }
+html .gl-tx > small { font-size: 12px; font-weight: 700; color: var(--b-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html .gl-st { display: grid; justify-items: end; flex: none; }
+html .gl-st b { font-size: 12.5px; font-weight: 900; }
+html .gl-st i { font-style: normal; font-size: 11px; font-weight: 900; color: var(--b-red-d); }
+html .gl-st i.ok { color: var(--b-green-d); } html .gl-st i.no { color: var(--b-muted); }
+html .gl-go { color: var(--b-muted); font-weight: 900; }
+html .hub .gl-more { justify-self: center; background: none; border: 0; color: var(--b-blue-d); font-weight: 900; font-size: 13.5px; padding: 6px; cursor: pointer; }

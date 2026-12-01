@@ -25,6 +25,7 @@ export interface PGame {
   how: string // chess.com result code of the loser / the draw (timeout, resigned, checkmated …)
   rating: number
   opp: number
+  oppName: string
   family: string // opening family, e.g. "Scandinavian Defense"
   analysed: boolean // Hoppy checked the game (mistake numbers only count these)
   safe: number | null // % of my moves that lose less than 2 pawns
@@ -135,6 +136,7 @@ export function buildGames(games: ChessComGame[], player: string, records: GameR
         how: mine.result === 'win' ? opp.result : mine.result,
         rating: mine.rating,
         opp: opp.rating,
+        oppName: opp.username,
         family: openingFamily(g.pgn),
         analysed: !!rec,
         safe: rec && moves ? Math.max(0, 100 * (1 - rec.blunders / Math.max(Math.ceil(rec.plies / 2), 1))) : null,

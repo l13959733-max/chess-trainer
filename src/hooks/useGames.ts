@@ -6,7 +6,7 @@ import { buildGames } from '../lib/progressStats'
 // one fetch of the games per player for 10 minutes (the start page card switches between periods, 01.12.)
 const FRESH = 10 * 60 * 1000
 const cache = new Map<string, { at: number; p: Promise<ChessComGame[]>; games?: ChessComGame[] }>()
-function loadGames(player: string): Promise<ChessComGame[]> {
+export function loadGames(player: string): Promise<ChessComGame[]> {
   const c = cache.get(player)
   if (c && Date.now() - c.at < FRESH) return c.p
   const entry: { at: number; p: Promise<ChessComGame[]>; games?: ChessComGame[] } = { at: Date.now(), p: Promise.resolve([]) }

@@ -3,6 +3,7 @@ import { MoveReplay } from '../components/MoveReplay'
 import { DuoBar } from '../components/DuoBar'
 import { go } from '../hooks/useHashRoute'
 import { recentRapid } from '../lib/analyzer'
+import { loadGames } from '../hooks/useGames'
 import type { ChessComGame } from '../lib/chesscom'
 import { LEVEL_SOURCE, levelOf } from '../lib/gameLevel'
 import { loadReview, momentPuzzles, reviewShared, type Moment, type Review } from '../lib/review'
@@ -27,12 +28,20 @@ export function GameReview({ player, puzzles, onPuzzlesAdded, uuid }: { player: 
   useEffect(() => {
     let gone = false
     recentRapid(player, 10)
+      // a game further back (opened from the list of all games, 01.12.) is put in front of the newest ones
+      .then(async (g) => {
+        if (uuid && !g.some((x) => x.uuid === uuid)) {
+          const old = (await loadGames(player).catch(() => [])).find((x) => x.uuid === uuid)
+          if (old) return [old, ...g]
+        }
+        return g
+      })
       .then((g) => !gone && setGames(g))
       .catch(() => !gone && setFailed(true))
     return () => {
       gone = true
     }
-  }, [player])
+  }, [player, uuid])
 
   const pick = picked ?? Math.max(0, games?.findIndex((g) => g.uuid === uuid) ?? 0)
   const game = games?.[pick]

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { PeriodAnalysis } from './PeriodAnalysis'
+import { GameList } from './GameList'
 import { PERIODS, type Period } from '../lib/periodStats'
 import { DoubleRing, type RingPart } from './RingChart'
 import { go } from '../hooks/useHashRoute'
@@ -156,11 +157,15 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
     </div>
   )
   const card = (gamePane: React.ReactNode) => (
-    <div className={`lg-card ${view === 'game' ? review?.result ?? '' : 'all'}`} {...swipe}>
-      {tabs}
-      <div className="lg-pane" hidden={view !== 'game'}>{gamePane}</div>
-      {seenAll && view !== 'game' && <div className="lg-pane" key={view}><PeriodAnalysis player={player} puzzles={puzzles} period={view} /></div>}
-    </div>
+    <>
+      <div className={`lg-card ${view === 'game' ? review?.result ?? '' : 'all'}`} {...swipe}>
+        {tabs}
+        <div className="lg-pane" hidden={view !== 'game'}>{gamePane}</div>
+        {seenAll && view !== 'game' && <div className="lg-pane" key={view}><PeriodAnalysis player={player} puzzles={puzzles} period={view} /></div>}
+      </div>
+      {/* "All": the list of every game right under the card (Lu, 01.12.) */}
+      {view === 'all' && <GameList player={player} puzzles={puzzles} />}
+    </>
   )
 
   if (!review) {

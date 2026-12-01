@@ -3,7 +3,7 @@ import { pickPeriod, summarize } from './periodStats'
 import type { PGame } from './progressStats'
 
 const g = (i: number, o: Partial<PGame> = {}): PGame => ({
-  uuid: 'g' + i, t: 1_000_000 + i * 86400, hour: 12, weekday: 0, color: 'w', result: 'w', how: 'resigned', rating: 600 + i, opp: 600,
+  uuid: 'g' + i, t: 1_000_000 + i * 86400, hour: 12, weekday: 0, color: 'w', result: 'w', how: 'resigned', rating: 600 + i, opp: 600, oppName: 'x',
   family: 'Italian Game', analysed: true, safe: 90, moves: 30, clockMoves: [30, 0, 0, 0, 0], moveBuckets: [10, 10, 10, 0, 0], mistakes: [], sans: [], ...o,
 })
 
