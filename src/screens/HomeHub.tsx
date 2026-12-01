@@ -1,19 +1,17 @@
-import { useEffect, useMemo, useState } from 'react'
-import { BottomBar } from '../components/BottomBar'
+import { useMemo, useState } from 'react'
 import { LastGameCard } from '../components/LastGameCard'
+import { chapters } from '../lib/chapters'
+import { isDue } from '../lib/srs'
 import { go } from '../hooks/useHashRoute'
 import type { useProgress } from '../hooks/useProgress'
 import type { usePuzzles } from '../hooks/usePuzzles'
 import type { useRepertoire } from '../hooks/useRepertoire'
-import { fetchRapidRating } from '../lib/chesscom'
-import { STATIONS, loadKing } from '../lib/king'
+import { loadKing } from '../lib/king'
 import { getName } from '../lib/profile'
 import { dailyBoard } from '../lib/dailyBoard'
-import { mineOf } from '../lib/trainingToday'
 import { othersDays, othersOnline, useLive } from '../lib/live'
 import { dateKey } from '../lib/progress'
 import { togetherStreak } from '../lib/together'
-import { CATEGORY, type Category } from '../lib/weakness'
 import { dayNumber, loadResults } from '../lib/threatcheck'
 
 // The start page (Lu, 12.11.: Pinterest model in our book look, "alles auf eine Handy-Seite"): the journey as the hero,
@@ -32,31 +30,25 @@ function rushBest(): number {
   }
 }
 
-export function HomeHub({ progress, puzzles, player, onPuzzlesAdded }: { rep: ReturnType<typeof useRepertoire>; progress: ReturnType<typeof useProgress>; puzzles: ReturnType<typeof usePuzzles>; player: string; onPuzzlesAdded: () => void }) {
+export function HomeHub({ rep, progress, puzzles, player, onPuzzlesAdded }: { rep: ReturnType<typeof useRepertoire>; progress: ReturnType<typeof useProgress>; puzzles: ReturnType<typeof usePuzzles>; player: string; onPuzzlesAdded: () => void }) {
   const [king] = useState(loadKing)
   const [now] = useState(() => Date.now())
-  const [rating, setRating] = useState<number | null>(null)
   const [best] = useState(rushBest)
   const name = getName() ?? 'Traveller'
-  const bosses = STATIONS.filter((s) => !s.finale).length
-  const beaten = king.beaten.filter((id) => STATIONS.some((s) => s.id === id && !s.finale)).length
   const day = dayNumber()
   const daily = useMemo(() => dailyBoard(day), [day])
   const result = loadResults()[day]
   const hour = new Date(now).getHours()
   const hello = hour < 12 ? 'Good morning,' : hour < 18 ? 'Good afternoon,' : 'Good evening,'
 
-  useEffect(() => {
-    let gone = false
-    fetchRapidRating(player)
-      .then((r) => !gone && setRating(r))
-      .catch(() => {})
-    return () => {
-      gone = true
-    }
-  }, [player])
-
-  const ring = 163.4 * (1 - beaten / Math.max(bosses, 1))
+  // Lu, 01.12. (Entwurf, "die Navbar entfernen"): White and Black as cards on the start page – how many lines of that
+  // colour you know and how many are due today
+  const side = (sd: 'w' | 'b') => {
+    const ls = chapters(rep.lines).filter((c) => c.side === sd).flatMap((c) => c.lines)
+    return { total: ls.length, learned: ls.filter((l) => rep.srs.get(l.id)).length, due: ls.filter((l) => isDue(rep.srs.get(l.id), now)).length }
+  }
+  const W = side('w')
+  const B = side('b')
   // Together on the start page (Lu, 28.11.: "zusammen spielen und lernen mehr in den Vordergrund")
   const live = useLive()
   const today = dateKey(new Date(now))
@@ -68,13 +60,6 @@ export function HomeHub({ progress, puzzles, player, onPuzzlesAdded }: { rep: Re
     if (!f) return null
     return { name: f.name, online: online.some((o) => o.owner === f.owner), today: f.dates.includes(today), streak: togetherStreak(myDates, f.dates, today), more: Math.max(days.length, online.length) - 1 }
   })()
-  // your biggest weakness: the kind of mistake that is most common in your own games
-  const weakest = useMemo(() => {
-    const m = new Map<Category, number>()
-    // the catch-all "other" says nothing – the most common concrete kind
-    for (const p of mineOf(puzzles.puzzles, player)) if (p.category && p.category !== 'other') m.set(p.category, (m.get(p.category) ?? 0) + 1)
-    return [...m.entries()].sort((a, b) => b[1] - a[1])[0]
-  }, [puzzles.puzzles, player])
   return (
     <div className="hub">
       <header className="hub-top">
@@ -83,6 +68,7 @@ export function HomeHub({ progress, puzzles, player, onPuzzlesAdded }: { rep: Re
           <b>{name}</b>
         </div>
         <div className="hub-chips">
+          <button type="button" className="hub-avatar" onClick={() => go('profile')} aria-label="Profile, settings and story">{name.slice(0, 1).toUpperCase()}</button>
           <span className="hub-chip" title="Days in a row">🔥 {progress.streak}</span>
           <span className="hub-chip" title="Chestnuts">🌰 {king.coins}</span>
         </div>
@@ -103,29 +89,19 @@ export function HomeHub({ progress, puzzles, player, onPuzzlesAdded }: { rep: Re
       </button>
 
       <div className="hub-bento">
-        {/* Lu, 28.11.: the analyses to the front – this card (was the quote / Hoppy's diary, the diary lives in Story)
-            shows your biggest weakness and opens #/analyses */}
-        <button type="button" className="hub-card hub-quote hub-analyses" onClick={() => go('analyses')} aria-label="Open your analyses">
-          <h3>🔎 Your analyses</h3>
-          {weakest ? (
-            <>
-              <span className="hub-an-k">Biggest weakness</span>
-              <b className="hub-an-b">{CATEGORY[weakest[0]].title}</b>
-              <small>{weakest[1]}× in your games</small>
-            </>
-          ) : (
-            <b className="hub-an-b">Your last game, weak spots, your games</b>
-          )}
-          <span className="hub-pill">Open →</span>
+        {/* Lu, 01.12. (Entwurf): the bar at the bottom is gone – White and Black are cards here. "Your analyses" and
+            "Journey" were doubles of the big card (its Progress side). */}
+        <button type="button" className="hub-card hub-side w" onClick={() => go('white')} aria-label={`White: ${W.learned} of ${W.total} lines learned, ${W.due} due`}>
+          <h3>♔ White</h3>
+          <span className="hub-big">{W.learned}<small> / {W.total} lines</small></span>
+          <span className="hub-sd-bar"><i style={{ width: `${(100 * W.learned) / Math.max(W.total, 1)}%` }} /></span>
+          <span className="hub-pill">{W.due ? `${W.due} due →` : 'Open →'}</span>
         </button>
-        <button type="button" className="hub-card hub-prog" onClick={() => go('progress')} aria-label={`Journey: ${beaten} of ${bosses} cities – your progress`}>
-          <h3>Journey</h3>
-          <svg className="hub-ringsvg" viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#e6e3ef" strokeWidth="8" /><circle cx="32" cy="32" r="26" fill="none" stroke="#ffc531" strokeWidth="8" strokeLinecap="round" strokeDasharray="163.4" strokeDashoffset={ring} /></svg>
-          <span className="hub-big">{beaten}<small> / {bosses}</small></span>
-          <span className="hub-stats">
-            <span><b>{rating ?? '–'}</b>Rapid</span>
-            <span><b>{progress.level.level}</b>Level</span>
-          </span>
+        <button type="button" className="hub-card hub-side b" onClick={() => go('black')} aria-label={`Black: ${B.learned} of ${B.total} lines learned, ${B.due} due`}>
+          <h3>♚ Black</h3>
+          <span className="hub-big">{B.learned}<small> / {B.total} lines</small></span>
+          <span className="hub-sd-bar"><i style={{ width: `${(100 * B.learned) / Math.max(B.total, 1)}%` }} /></span>
+          <span className="hub-pill">{B.due ? `${B.due} due →` : 'Open →'}</span>
         </button>
         <button type="button" className="hub-card hub-daily" onClick={() => go('today')} aria-label={`Daily, day ${day}`}>
           <h3>🎯 Daily · Day {day}</h3>
@@ -159,7 +135,7 @@ export function HomeHub({ progress, puzzles, player, onPuzzlesAdded }: { rep: Re
 
       {/* 25.11.: the strip Training · Lines · Mistakes · Bot was a double of the Training tab in the bar below */}
 
-      <BottomBar active="home" />
+      {/* Lu, 01.12. (Entwurf): no bar at the bottom on the start page */}
     </div>
   )
 }

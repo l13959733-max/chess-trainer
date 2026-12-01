@@ -1,24 +1,16 @@
 import { go } from '../hooks/useHashRoute'
 
-// The one bar at the bottom (Lu, 27.11.2026: "unten der Balken aus der neuen Version" – Duolingo style, icons only,
-// the active one in a light-blue box, no button in the middle): 🔥 start page · ♔ White · ♚ Black · 📊 Progress · 🧭 Story.
+// Until 01.12.2026 this was the bar at the bottom (🔥 start · ♔ White · ♚ Black · 📊 Progress · 🧭 Story, Lu 27.11.).
+// Lu, 01.12. (Entwurf): "die Navbar entfernen" – White and Black are cards on the start page, Progress is the second
+// side of the big card, the story sits in the profile. What is left on every other page is ONE small round button
+// back to the start page, so no page is a dead end. The old bar is in git (commit before "Entwurf: no bar").
 export type DuoTab = 'home' | 'white' | 'black' | 'progress' | 'story'
-const TABS: { t: DuoTab; icon: string; label: string; to: string }[] = [
-  { t: 'home', icon: '🔥', label: 'Start', to: '' },
-  { t: 'white', icon: '♔', label: 'White', to: 'white' },
-  { t: 'black', icon: '♚', label: 'Black', to: 'black' },
-  { t: 'progress', icon: '📊', label: 'Progress', to: 'progress' },
-  { t: 'story', icon: '🧭', label: 'Story', to: 'story' },
-]
 
 export function DuoBar({ active }: { active: DuoTab | null }) {
+  if (active === 'home') return null
   return (
-    <nav className="pn-duobar pn-bar5 duo-bar" aria-label="Main">
-      {TABS.map((x) => (
-        <button key={x.t} type="button" className={active === x.t ? 'on' : ''} aria-label={x.label} aria-current={active === x.t ? 'page' : undefined} onClick={() => go(x.to)}>
-          <span aria-hidden="true">{x.icon}</span>
-        </button>
-      ))}
-    </nav>
+    <button type="button" className="duo-home" onClick={() => go('')} aria-label="Back to the start page">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /><path d="M5.5 10v9.5h5v-5.5h3v5.5h5V10" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" /></svg>
+    </button>
   )
 }

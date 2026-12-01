@@ -340,6 +340,12 @@ function Story() {
 
 // ---------- profile (round picture top right) ----------
 const PROFILE: Group[] = [
+  // Lu, 01.12. (Entwurf): without the bar at the bottom, the story lives here
+  { title: 'Story', rows: [
+    { to: 'story', icon: '🧭', title: 'Story', description: 'Hoppy’s journey – the cities and their chapters' },
+    { to: 'journey', icon: '🗺', title: 'World map', description: 'Every city on the map' },
+    { to: 'diary', icon: '📔', title: 'Diary', description: 'Hoppy’s notes from every city' },
+  ] },
   { title: 'You', rows: [
     { to: 'settings', icon: '⚙️', title: 'Settings', description: 'Name, chess.com account, sound, look' },
     { to: 'trophies', icon: '🏆', title: 'Trophies', description: 'What you have won' },
