@@ -3,6 +3,7 @@ import { AnimatedList, type ListItem } from '../components/AnimatedList'
 import { ProgressViz } from '../components/ProgressViz'
 import { DuoBar } from '../components/DuoBar'
 import { useGames } from '../hooks/useGames'
+import { ProgressSide } from '../components/ProgressSide'
 import { go } from '../hooks/useHashRoute'
 import type { useProgress } from '../hooks/useProgress'
 import type { useRepertoire } from '../hooks/useRepertoire'
@@ -248,19 +249,25 @@ function SidePage({ side, rep, puzzles, player }: { side: Side; rep: Rep; puzzle
 
 // ---------- 📊 Progress ----------
 function ProgressTab({ player, puzzles }: { player: string; puzzles: Puzzle[] }) {
+  // Lu, 01.12. (Entwurf): progress looks the same everywhere – on top the same Progress card as on the start page
+  // (your last 20 games against the 20 before, the biggest weakness now, one button to train it), then where to go
+  // deeper, then all the statistics as before. Nothing taken away: the analyses page and its entries stay reachable.
   return (
     <>
-      {/* Lu, 28.11.: the analyses to the front – one card on top here, the page itself is #/analyses */}
-      <button type="button" className="pn-lastgame" onClick={() => go('analyses')}>
-        <span aria-hidden="true">🔎</span>
-        <span><b>Your analyses</b><small>Your last game · weak spots · your games · chess check</small></span>
-        <i>OPEN</i>
-      </button>
+      <div className="lg-card all pn-progress-card"><ProgressSide player={player} puzzles={puzzles} /></div>
       <button type="button" className="pn-update" onClick={() => go(hasOwnPlayer() ? 'connect/read' : 'connect')}>
         <span aria-hidden="true">🔄</span>
         <span><b>Update the analysis</b><small>Hoppy checks your newest chess.com games</small></span>
         <i>GO</i>
       </button>
+      <Groups k="progress-deeper" groups={[
+        { title: 'Go deeper', rows: [
+          { to: 'my-habits', icon: '🌱', title: 'My habits', description: 'What you do well, what costs you points – and how to train it' },
+          { to: hasOwnPlayer() ? 'games' : 'connect', icon: '📋', title: 'All your games', description: 'Every game – wins, losses, your best ones' },
+          { to: 'last-game', icon: '♟', title: 'Your last game', description: 'Every move checked, what went wrong and why' },
+        ] },
+      ]} />
+      <h2 className="pn-sec">Statistics</h2>
       <ProgressViz player={player} puzzles={puzzles} />
     </>
   )

@@ -669,7 +669,7 @@ html .lg-head b { font-size: 22px; font-weight: 900; line-height: 1.1; }
 html .lg-card.win .lg-head b { color: var(--b-green-d); }
 html .lg-card.loss .lg-head b { color: var(--b-red-d); }
 html .lg-head small { font-size: 12.5px; font-weight: 700; color: var(--b-muted); }
-html .hub .lg-rings { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
+html :is(.hub, .pn) .lg-rings { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
 html .lg-rings .double-ring { width: 112px; height: 112px; display: block; }
 html .lg-legend { display: grid; gap: 4px; font-size: 13.5px; font-weight: 800; min-width: 0; }
 html .lg-legend > span { display: flex; align-items: center; gap: 6px; }
@@ -683,17 +683,17 @@ html .lg-acc small { font-size: 11.5px; color: var(--b-muted); font-weight: 700;
 html .lg-tip { display: flex; gap: 8px; align-items: flex-start; padding: 9px 11px; border-radius: 14px; background: var(--b-sun-t); font-size: 13px; font-weight: 700; line-height: 1.3; }
 html .lg-tip > span:first-child { font-size: 17px; line-height: 1.1; }
 html .lg-tip b { display: block; font-weight: 900; font-size: 13.5px; }
-html .hub .lg-worst { display: flex; align-items: center; gap: 8px; padding: 8px 11px; border-radius: 14px; background: var(--b-bg-soft); border: 2px solid var(--b-line); font-size: 13.5px; font-weight: 700; cursor: pointer; }
+html :is(.hub, .pn) .lg-worst { display: flex; align-items: center; gap: 8px; padding: 8px 11px; border-radius: 14px; background: var(--b-bg-soft); border: 2px solid var(--b-line); font-size: 13.5px; font-weight: 700; cursor: pointer; }
 html .lg-worst > span:nth-child(2) { flex: 1; min-width: 0; }
 html .lg-worst b { font-weight: 900; }
 html .lg-worst .lg-san { color: var(--b-green-d); }
 html .lg-tag { font-size: 10px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--b-red); border-radius: 8px; padding: 3px 7px; white-space: nowrap; }
 html .lg-do { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-html .hub .lg-go { background: var(--b-green); color: #fff; border: 0; border-bottom: 4px solid var(--b-green-d); border-radius: 14px; font-weight: 900; font-size: 13.5px; padding: 10px 13px; text-transform: uppercase; letter-spacing: .02em; cursor: pointer; }
-html .hub .lg-go:disabled { opacity: .7; }
-html .hub .lg-more { background: #fff; color: var(--b-blue-d); border: 2px solid var(--b-line); border-bottom-width: 4px; border-radius: 14px; font-weight: 900; font-size: 13px; padding: 8px 11px; cursor: pointer; }
+html :is(.hub, .pn) .lg-go { background: var(--b-green); color: #fff; border: 0; border-bottom: 4px solid var(--b-green-d); border-radius: 14px; font-weight: 900; font-size: 13.5px; padding: 10px 13px; text-transform: uppercase; letter-spacing: .02em; cursor: pointer; }
+html :is(.hub, .pn) .lg-go:disabled { opacity: .7; }
+html :is(.hub, .pn) .lg-more { background: #fff; color: var(--b-blue-d); border: 2px solid var(--b-line); border-bottom-width: 4px; border-radius: 14px; font-weight: 900; font-size: 13px; padding: 8px 11px; cursor: pointer; }
 html .lg-more small { font-weight: 700; color: var(--b-muted); }
-html .hub .lg-full { margin-left: auto; background: none; border: 0; color: var(--b-grape-d); font-weight: 900; font-size: 13.5px; padding: 8px 2px; cursor: pointer; }
+html :is(.hub, .pn) .lg-full { margin-left: auto; background: none; border: 0; color: var(--b-grape-d); font-weight: 900; font-size: 13.5px; padding: 8px 2px; cursor: pointer; }
 html .lg-note { margin: 0; font-size: 14px; font-weight: 700; color: var(--b-muted); }
 html .lg-busy { display: grid; gap: 6px; padding: 6px 0 4px; }
 html .lg-busy b { font-size: 16px; font-weight: 900; }
@@ -708,15 +708,15 @@ html .lg-open small { font-size: 12.5px; font-weight: 700; color: var(--b-muted)
 /* the strip of your last games (Lu, 30.11.: pick an earlier game, swipe through) */
 html .lg-pick { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; margin: 0 -14px; padding: 2px 14px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 html .lg-pick::-webkit-scrollbar { display: none; }
-html .hub .lg-chip { flex: none; scroll-snap-align: start; display: grid; gap: 1px; width: 112px; padding: 6px 10px 7px; border-radius: 14px; background: #fff; border: 2px solid var(--b-line); border-bottom-width: 4px; text-align: left; cursor: pointer; transition: transform .12s; }
-html .hub .lg-chip:active { transform: translateY(2px); }
+html :is(.hub, .pn) .lg-chip { flex: none; scroll-snap-align: start; display: grid; gap: 1px; width: 112px; padding: 6px 10px 7px; border-radius: 14px; background: #fff; border: 2px solid var(--b-line); border-bottom-width: 4px; text-align: left; cursor: pointer; transition: transform .12s; }
+html :is(.hub, .pn) .lg-chip:active { transform: translateY(2px); }
 html .lg-chip-r { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 900; }
 html .lg-chip-r i { width: 8px; height: 8px; border-radius: 50%; background: var(--b-muted); }
 html .lg-chip.win .lg-chip-r { color: var(--b-green-d); } html .lg-chip.win .lg-chip-r i { background: var(--b-green); }
 html .lg-chip.loss .lg-chip-r { color: var(--b-red-d); } html .lg-chip.loss .lg-chip-r i { background: var(--b-red); }
 html .lg-chip small { font-size: 11.5px; font-weight: 800; color: var(--b-text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html .lg-chip em { font-style: normal; font-size: 10.5px; font-weight: 800; color: var(--b-muted); }
-html .hub .lg-chip[aria-pressed="true"] { background: var(--b-grape-t); border-color: var(--b-grape); border-bottom-color: var(--b-grape-d); }
+html :is(.hub, .pn) .lg-chip[aria-pressed="true"] { background: var(--b-grape-t); border-color: var(--b-grape); border-bottom-color: var(--b-grape-d); }
 
 /* ======================================================================================
    12. My habits (prototype, 01.12.): one card per habit – dots per game, reward or training path
@@ -778,42 +778,42 @@ html .hb-more small { font-size: 12.5px; font-weight: 700; color: var(--b-muted)
 
 /* ---- the big card, 01.12.: two sides (this game | all games), habits of the game, the all-games board ---- */
 html .lg-tabs { display: flex; align-items: center; gap: 4px; }
-html .hub .lg-tabs button { border: 0; background: var(--b-bg-soft); color: var(--b-muted); font-weight: 900; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 7px 12px; border-radius: 99px; cursor: pointer; }
-html .hub .lg-tabs button[aria-selected="true"] { background: var(--b-text); color: #fff; }
+html :is(.hub, .pn) .lg-tabs button { border: 0; background: var(--b-bg-soft); color: var(--b-muted); font-weight: 900; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 7px 12px; border-radius: 99px; cursor: pointer; }
+html :is(.hub, .pn) .lg-tabs button[aria-selected="true"] { background: var(--b-text); color: #fff; }
 html .lg-tabs a { margin-left: auto; font-size: 12px; font-weight: 900; color: var(--b-blue-d); text-decoration: none; }
 html .lg-pane { display: grid; gap: 8px; animation: lg-in .22s ease-out; }
 html .lg-pane[hidden] { display: none !important; }
 @keyframes lg-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { html .lg-pane { animation: none; } }
 html .lg-card.all { border-color: var(--b-grape); border-bottom-color: var(--b-grape-d); }
-html .hub .lg-chip-all { background: var(--b-bg-soft); border-style: dashed; align-content: center; }
+html :is(.hub, .pn) .lg-chip-all { background: var(--b-bg-soft); border-style: dashed; align-content: center; }
 html .lg-chip-all .lg-chip-r { color: var(--b-grape-d); }
 html .lg-habits { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 html .lg-hl { width: 100%; font-size: 10.5px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--b-muted); }
-html .hub .lg-habits button { display: inline-flex; align-items: center; gap: 4px; border-radius: 99px; padding: 4px 10px 4px 5px; font-size: 12px; font-weight: 800; border: 2px solid var(--b-line); background: #fff; cursor: pointer; }
+html :is(.hub, .pn) .lg-habits button { display: inline-flex; align-items: center; gap: 4px; border-radius: 99px; padding: 4px 10px 4px 5px; font-size: 12px; font-weight: 800; border: 2px solid var(--b-line); background: #fff; cursor: pointer; }
 html .lg-habits i { font-style: normal; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #fff; background: var(--b-green); }
-html .hub .lg-habits button.x { border-color: var(--b-red); background: var(--b-red-t); color: var(--b-red-d); }
+html :is(.hub, .pn) .lg-habits button.x { border-color: var(--b-red); background: var(--b-red-t); color: var(--b-red-d); }
 html .lg-habits button.x i { background: var(--b-red); }
-html .hub .lg-habits button.k { color: var(--b-muted); }
+html :is(.hub, .pn) .lg-habits button.k { color: var(--b-muted); }
 html .hbd-check { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 14px; background: var(--b-blue-t); font-size: 12.5px; font-weight: 800; }
 html .hbd-check > span { flex: 1; }
 html .hbd-check i { flex: 1; height: 10px; border-radius: 99px; background: #fff; overflow: hidden; }
 html .hbd-check em { display: block; height: 100%; background: var(--b-blue); }
-html .hub .hbd-check button { background: var(--b-blue); color: #fff; border: 0; border-bottom: 3px solid var(--b-blue-d); border-radius: 10px; padding: 6px 10px; font-weight: 900; font-size: 12px; text-transform: uppercase; cursor: pointer; }
+html :is(.hub, .pn) .hbd-check button { background: var(--b-blue); color: #fff; border: 0; border-bottom: 3px solid var(--b-blue-d); border-radius: 10px; padding: 6px 10px; font-weight: 900; font-size: 12px; text-transform: uppercase; cursor: pointer; }
 
 html .lg-cc { float: right; margin-top: 6px; font-size: 12px; font-weight: 900; color: var(--b-blue-d); text-decoration: none; }
-html .hub .lg-tabs button { padding: 7px 10px; }
+html :is(.hub, .pn) .lg-tabs button { padding: 7px 10px; }
 /* the list of all games under the big card (01.12.) – like Your games */
 html .gl { flex: none; display: grid; gap: 8px; padding: 12px 14px; border-radius: 22px; background: #fff; border: 2px solid #e5e5e5; border-bottom-width: 4px; }
 html .gl-hd { display: grid; gap: 8px; }
 html .gl-hd h2 { margin: 0; font-size: 13px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--b-muted); }
 html .gl-hd h2 small { font-size: 13px; }
 html .gl-filt { display: flex; gap: 5px; flex-wrap: wrap; }
-html .hub .gl-filt button { border: 2px solid var(--b-line); background: #fff; color: var(--b-muted); font-weight: 900; font-size: 12.5px; padding: 5px 11px; border-radius: 99px; cursor: pointer; }
-html .hub .gl-filt button[aria-selected="true"] { background: var(--b-blue-t); border-color: var(--b-blue); color: var(--b-blue-d); }
+html :is(.hub, .pn) .gl-filt button { border: 2px solid var(--b-line); background: #fff; color: var(--b-muted); font-weight: 900; font-size: 12.5px; padding: 5px 11px; border-radius: 99px; cursor: pointer; }
+html :is(.hub, .pn) .gl-filt button[aria-selected="true"] { background: var(--b-blue-t); border-color: var(--b-blue); color: var(--b-blue-d); }
 html .gl-list { display: grid; }
-html .hub .gl-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1.5px solid var(--b-line); border-radius: 0; box-shadow: none; padding: 9px 0; cursor: pointer; }
-html .hub .gl-row:last-child { border-bottom: 0; }
+html :is(.hub, .pn) .gl-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1.5px solid var(--b-line); border-radius: 0; box-shadow: none; padding: 9px 0; cursor: pointer; }
+html :is(.hub, .pn) .gl-row:last-child { border-bottom: 0; }
 html .gl-res { width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 13px; background: #b9b3c9; }
 html .gl-res.w { background: var(--b-green); } html .gl-res.l { background: var(--b-red); }
 html .gl-tx { flex: 1; min-width: 0; display: grid; }
@@ -825,7 +825,7 @@ html .gl-st b { font-size: 12.5px; font-weight: 900; }
 html .gl-st i { font-style: normal; font-size: 11px; font-weight: 900; color: var(--b-red-d); }
 html .gl-st i.ok { color: var(--b-green-d); } html .gl-st i.no { color: var(--b-muted); }
 html .gl-go { color: var(--b-muted); font-weight: 900; }
-html .hub .gl-more { justify-self: center; background: none; border: 0; color: var(--b-blue-d); font-weight: 900; font-size: 13.5px; padding: 6px; cursor: pointer; }
+html :is(.hub, .pn) .gl-more { justify-self: center; background: none; border: 0; color: var(--b-blue-d); font-weight: 900; font-size: 13.5px; padding: 6px; cursor: pointer; }
 /* the Progress side of the big card (01.12.) */
 html .pg-rating { display: flex; align-items: center; gap: 12px; }
 html .pg-rating > div { display: grid; flex: none; }
@@ -863,7 +863,7 @@ html .lg-extra summary { cursor: pointer; font-size: 13px; font-weight: 900; col
 html .lg-extra summary::-webkit-details-marker { display: none; }
 html .lg-extra summary::after { content: " ▾"; }
 html .lg-extra[open] summary::after { content: " ▴"; }
-html .hub .lg-extra .lg-more { justify-self: start; }
+html :is(.hub, .pn) .lg-extra .lg-more { justify-self: start; }
 /* connectedness – the steps of a training path joined by one line */
 html .hb-steps { position: relative; gap: 10px; }
 html .hb-steps::before { content: ""; position: absolute; left: 26px; top: 28px; bottom: 28px; width: 4px; border-radius: 2px; background: var(--b-grape); opacity: .45; z-index: 1; }
@@ -880,19 +880,24 @@ html .lg-open { background: var(--b-bg-soft); }
 html .lg-open b { color: var(--b-text); }
 html .lg-tip { background: var(--b-bg-soft); }
 html .lg-tag { background: none; color: var(--b-red-d); padding: 0; letter-spacing: .04em; }
-html .hub .lg-worst { background: #fff; }
-html .hub .lg-habits button.x { border-color: var(--b-line); background: #fff; color: var(--b-text); }
-html .hub .lg-habits button.k { border-color: var(--b-line); }
+html :is(.hub, .pn) .lg-worst { background: #fff; }
+html :is(.hub, .pn) .lg-habits button.x { border-color: var(--b-line); background: #fff; color: var(--b-text); }
+html :is(.hub, .pn) .lg-habits button.k { border-color: var(--b-line); }
 html .lg-habits button.k i { background: none; color: var(--b-green-d); }
 html .lg-cc, html .lg-tabs a { color: var(--b-muted); }
 html .pg-cmp { background: var(--b-bg-soft); }
 html .pg-spark .line { stroke: var(--b-text); opacity: .75; }
 html .pg-spark .area { fill: var(--b-bg-soft); }
 html .pg-spark .dot { fill: var(--b-text); }
-html .hub .lg-chip[aria-pressed="true"] { background: var(--b-bg-soft); border-color: var(--b-text); border-bottom-color: var(--b-text); }
-html .hub .gl-filt button[aria-selected="true"] { background: var(--b-text); border-color: var(--b-text); color: #fff; }
+html :is(.hub, .pn) .lg-chip[aria-pressed="true"] { background: var(--b-bg-soft); border-color: var(--b-text); border-bottom-color: var(--b-text); }
+html :is(.hub, .pn) .gl-filt button[aria-selected="true"] { background: var(--b-text); border-color: var(--b-text); color: #fff; }
 html .lg-full { color: var(--b-text) !important; }
 /* the Together strip: no ad-looking blue block (also "banner blindness" from the reel before) */
 html .hub .hub-together i { background: #fff; color: var(--b-blue-d); border: 2px solid var(--b-line); border-bottom-width: 3px; }
-html .hub .gl-filt button small { font-weight: 800; opacity: .7; font-size: 11px; }
+html :is(.hub, .pn) .gl-filt button small { font-weight: 800; opacity: .7; font-size: 11px; }
 html .gl-note { margin: 0; font-size: 12px; font-weight: 700; color: var(--b-muted); }
+/* 📊 Progress tab (Entwurf 01.12.): the same Progress card as on the start page */
+html .pn .pn-progress-card { display: grid; gap: 8px; }
+html .pn .lg-card button { font: inherit; text-align: left; text-transform: none; letter-spacing: 0; min-height: 0; }
+html .pn .lg-go { text-transform: uppercase !important; letter-spacing: .02em !important; }
+html .pn-sec { margin: 10px 2px 0; font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: var(--b-muted); }
