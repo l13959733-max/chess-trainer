@@ -3,7 +3,7 @@ import { HABITS, castledEarly, gameHabits, habitResult } from './habits'
 import type { PGame } from './progressStats'
 
 const game = (o: Partial<PGame> = {}): PGame => ({
-  t: 1, hour: 12, weekday: 0, color: 'w', result: 'w', how: 'resigned', rating: 600, opp: 600, family: 'Italian Game',
+  uuid: 'g', t: 1, hour: 12, weekday: 0, color: 'w', result: 'w', how: 'resigned', rating: 600, opp: 600, family: 'Italian Game',
   analysed: true, safe: 100, moves: 30, clockMoves: [10, 10, 10, 0, 0], moveBuckets: [10, 10, 10, 0, 0], mistakes: [],
   sans: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'O-O', 'Nf6', 'd3', 'd6', 'c3', 'O-O', 'h3', 'h6', 'Re1', 'a6', 'a4', 'Ba7', 'Nbd2', 'Re8', 'Nf1', 'Be6', 'Bxe6', 'Rxe6'],
   ...o,

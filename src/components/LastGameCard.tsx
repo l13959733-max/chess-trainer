@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { HabitBoard } from './HabitBoard'
+import { PeriodAnalysis } from './PeriodAnalysis'
+import { PERIODS, type Period } from '../lib/periodStats'
 import { DoubleRing, type RingPart } from './RingChart'
 import { go } from '../hooks/useHashRoute'
 import { recentRapid } from '../lib/analyzer'
@@ -15,8 +16,8 @@ import { gameHabits } from '../lib/habits'
 // speziell, mit den Ringdiagrammen"). Everything here already exists in the app: the check of every move
 // (lib/review.ts, the same as #/last-game), the double ring (as on My weaknesses: outside what kind, inside when),
 // Hoppy's tips from the kinds of mistakes, and the game's mistakes as puzzles. "Full analysis" opens #/last-game.
-// 01.12. (Lu: "von der letzten Partie zu ALL rüberwischen"): two sides – this game, and all games (HabitBoard) –
-// switched by the tabs on top or by swiping; the game side shows which habits held in this game.
+// 01.12. (Lu: "Zeiträume durchwischen"): the card swipes from the last game to the last 10 games, the last month and
+// all games (PeriodAnalysis, the same look) – tabs on top or swiping; the game side shows the habits of the game.
 
 const DEPTH = 14 // the same depth as #/last-game, so both share one check
 const GAMES = 10 // how far back you can pick
@@ -84,11 +85,26 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
   // the full analysis opens on the game picked here
   const open = () => go(game ? 'last-game/' + encodeURIComponent(game.uuid) : 'last-game')
   const prog = busy && busy.uuid === game?.uuid ? busy : null
-  const [view, setView] = useState<'game' | 'all'>('game')
-  const [seenAll, setSeenAll] = useState(false) // the all-games side stays loaded once opened
-  const show = (v: 'game' | 'all') => {
+  type View = 'game' | Period
+  const ORDER: View[] = ['game', ...PERIODS.map((p) => p.key)]
+  // the side you picked stays when you come back (from an exercise, or when the page is drawn again)
+  const [view, setView] = useState<View>(() => {
+    try {
+      const v = sessionStorage.getItem('hoppy-card-view') as View | null
+      return v && ORDER.includes(v) ? v : 'game'
+    } catch {
+      return 'game'
+    }
+  })
+  const [seenAll, setSeenAll] = useState(view !== 'game') // the period sides stay loaded once opened (one fetch of your games)
+  const show = (v: View) => {
     setView(v)
-    if (v === 'all') setSeenAll(true)
+    if (v !== 'game') setSeenAll(true)
+    try {
+      sessionStorage.setItem('hoppy-card-view', v)
+    } catch {
+      // only for this visit
+    }
   }
   // swipe left = all games, right = this game (not on the strip of games, which scrolls by itself)
   const touch = useRef<{ x: number; y: number } | null>(null)
@@ -103,7 +119,8 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
       const dx = e.changedTouches[0].clientX - t.x
       const dy = e.changedTouches[0].clientY - t.y
       if (Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy)) return
-      show(dx < 0 ? 'all' : 'game')
+      const i = ORDER.indexOf(view) + (dx < 0 ? 1 : -1)
+      if (i >= 0 && i < ORDER.length) show(ORDER[i])
     },
   }
 
@@ -131,17 +148,18 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
   )
 
   const tabs = (
-    <div className="lg-tabs" role="tablist" aria-label="This game or all games">
-      <button type="button" role="tab" aria-selected={view === 'game'} onClick={() => show('game')}>{pick === 0 ? 'Last game' : 'Earlier game'}</button>
-      <button type="button" role="tab" aria-selected={view === 'all'} onClick={() => show('all')}>All games</button>
-      {view === 'game' && review && <a href={review.url} target="_blank" rel="noopener">chess.com ›</a>}
+    <div className="lg-tabs" role="tablist" aria-label="Which games">
+      <button type="button" role="tab" aria-selected={view === 'game'} onClick={() => show('game')}>{pick === 0 ? 'Last' : 'Game'}</button>
+      {PERIODS.map((p) => (
+        <button key={p.key} type="button" role="tab" aria-selected={view === p.key} onClick={() => show(p.key)}>{p.tab}</button>
+      ))}
     </div>
   )
   const card = (gamePane: React.ReactNode) => (
     <div className={`lg-card ${view === 'game' ? review?.result ?? '' : 'all'}`} {...swipe}>
       {tabs}
       <div className="lg-pane" hidden={view !== 'game'}>{gamePane}</div>
-      {seenAll && <div className="lg-pane" hidden={view !== 'all'}><HabitBoard player={player} puzzles={puzzles} /></div>}
+      {seenAll && view !== 'game' && <div className="lg-pane" key={view}><PeriodAnalysis player={player} puzzles={puzzles} period={view} /></div>}
     </div>
   )
 
@@ -193,7 +211,7 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
     <>
       {strip}
       <div className="lg-head">
-        <b>{res}</b>
+        <b>{res}<a className="lg-cc" href={review.url} target="_blank" rel="noopener">chess.com ›</a></b>
         <small>{review.side === 'w' ? 'White' : 'Black'} vs {review.opponent} ({review.oppRating}) · {date} · {review.how}</small>
       </div>
 

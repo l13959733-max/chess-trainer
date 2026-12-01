@@ -16,6 +16,7 @@ export interface Mistake {
   clock: number | null // bucket of time left: 0 = >75 %, 1 = 50–75, 2 = 25–50, 3 = 10–25, 4 = <10 %
 }
 export interface PGame {
+  uuid: string // the chess.com game
   t: number // end, seconds
   hour: number // local
   weekday: number // 0 = Monday
@@ -125,6 +126,7 @@ export function buildGames(games: ChessComGame[], player: string, records: GameR
       const local = new Date(g.end_time * 1000)
       const result: PGame['result'] = mine.result === 'win' ? 'w' : DRAW.includes(mine.result) ? 'd' : 'l'
       return {
+        uuid: g.uuid,
         t: g.end_time,
         hour: local.getHours(),
         weekday: (local.getDay() + 6) % 7,

@@ -381,6 +381,11 @@ function weaknessFilter(id?: string, arg?: string): ((p: Puzzle) => boolean) | u
   if (id === 'color' && (arg === 'w' || arg === 'b')) return (p) => p.myColor === arg
   // only the mistakes of one game (#/puzzles/game/<uuid> – "Practise these mistakes" on Your last game, 28.11.)
   if (id === 'game' && arg) return (p) => p.gameUuid === arg
+  // the mistakes of several games (#/puzzles/games/<uuid>,<uuid> – a period on the start page card, 01.12.)
+  if (id === 'games' && arg) {
+    const set = new Set(arg.split(','))
+    return (p) => set.has(p.gameUuid)
+  }
   if (id === 'other' && arg) return (p) => p.category === 'other' && otherKindOf(p) === arg
   if (id && id in CATEGORY) return (p) => p.category === id
   return undefined
