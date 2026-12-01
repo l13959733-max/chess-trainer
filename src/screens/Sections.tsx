@@ -23,6 +23,7 @@ import { mineOf } from '../lib/trainingToday'
 import { CATEGORY } from '../lib/weakness'
 import { dayNumber, loadResults } from '../lib/threatcheck'
 import { nextCity, openCity } from '../lib/travel'
+import { ConnectNote } from '../components/ConnectNote'
 
 // The main pages of the app, structure v2 from docs/APP_PLAN.md (Lu, 27.11.2026): 🔥 the start page (HomeHub) and
 // Today (one 5-minute session) · ♔ White · ♚ Black · 📊 Progress · 🧭 Story, plus Profile (round picture top right).
@@ -253,14 +254,18 @@ function ProgressTab({ player, puzzles }: { player: string; puzzles: Puzzle[] })
   // Lu, 01.12. (Entwurf): progress looks the same everywhere – on top the same Progress card as on the start page
   // (your last 20 games against the 20 before, the biggest weakness now, one button to train it), then where to go
   // deeper, then all the statistics as before. Nothing taken away: the analyses page and its entries stay reachable.
+  // UX check 01.12.: without a chess.com account everything here would be empty – one clear step instead of three notes
+  if (!player) {
+    return (
+      <div className="lg-card all pn-progress-card"><ConnectNote /></div>
+    )
+  }
   return (
     <>
       <div className="lg-card all pn-progress-card"><ProgressSide player={player} puzzles={puzzles} /></div>
       <button type="button" className="pn-update" onClick={() => go(hasOwnPlayer() ? 'connect/read' : 'connect')}>
         <span aria-hidden="true">🔄</span>
-        {player
-          ? <span><b>Update the analysis</b><small>Hoppy checks your newest chess.com games</small></span>
-          : <span><b>Connect chess.com</b><small>Hoppy checks your games and finds your mistakes</small></span>}
+        <span><b>Update the analysis</b><small>Hoppy checks your newest chess.com games</small></span>
         <i>GO</i>
       </button>
       <Groups k="progress-deeper" groups={[

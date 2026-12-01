@@ -927,5 +927,7 @@ html .dia-head .app-back { margin-bottom: 8px; }
 html .connect-note { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding: 4px 0; }
 html .connect-note b { font-size: 17px; font-weight: 900; color: var(--b-text); }
 html .connect-note span { font-size: 14px; font-weight: 600; color: var(--b-muted); line-height: 1.4; }
-html .connect-note button { margin-top: 6px; }
+html .connect-note .connect-btn { margin-top: 6px; background: #fff; color: var(--b-blue-d); border: 2px solid var(--b-line); border-bottom-width: 4px; border-radius: 14px; padding: 10px 16px; font-weight: 900; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+html .connect-note .connect-btn:active { border-bottom-width: 2px; transform: translateY(2px); }
 html .connect-note.compact b { font-size: 15px; }
+html .hub-start { margin: 4px 0 14px; font-size: 18px; padding-block: 16px; }

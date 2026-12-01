@@ -74,6 +74,9 @@ export function HomeHub({ rep, progress, puzzles, player, onPuzzlesAdded }: { re
         </div>
       </header>
 
+      {/* UX check 01.12. (Entwurf): ONE clear first step, like Duolingo's Start – today's short session (#/today) */}
+      <button type="button" className="primary wide hub-start" onClick={() => go('today')}>Start today's practice</button>
+
       {/* Lu, 30.11.: the big card on top is no longer the world map (that lives in 🧭 Story) – it is the analysis of
           your last chess.com game: rings, tips, the biggest moment and exercises made from it */}
       <LastGameCard player={player} puzzles={puzzles.puzzles} onPuzzlesAdded={onPuzzlesAdded} />
@@ -103,8 +106,10 @@ export function HomeHub({ rep, progress, puzzles, player, onPuzzlesAdded }: { re
           <span className="hub-sd-bar"><i style={{ width: `${(100 * B.learned) / Math.max(B.total, 1)}%` }} /></span>
           <span className="hub-pill">{B.due ? `${B.due} due →` : 'Open →'}</span>
         </button>
-        <button type="button" className="hub-card hub-daily" onClick={() => go('today')} aria-label={`Daily, day ${day}`}>
-          <h3>🎯 Daily · Day {day}</h3>
+        <button type="button" className="hub-card hub-daily" onClick={() => go('threat-check')} aria-label="Daily puzzle">
+          {/* UX check 01.12.: "Solve" now opens the puzzle itself (today's session has its own button on top);
+              no "Day 23" – a new player read it as 22 missed days */}
+          <h3>🎯 Daily puzzle</h3>
           <span className="hub-dbody">
             <span className="hub-mini" aria-hidden="true">
               {daily.cells.map((c) => <i key={c.key} className={`${c.dark ? 'd' : 'l'}${c.glyph ? (c.white ? ' w' : ' b') : ''}`}>{c.glyph}</i>)}

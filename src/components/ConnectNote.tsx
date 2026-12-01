@@ -7,7 +7,7 @@ export function ConnectNote({ compact = false }: { compact?: boolean }) {
     <div className={`connect-note${compact ? ' compact' : ''}`}>
       <b>Connect your chess.com games</b>
       <span>Hoppy then checks every game you play and turns your mistakes into puzzles.</span>
-      <button type="button" className="primary" onClick={() => go('connect')}>Connect chess.com</button>
+      <button type="button" className="connect-btn" onClick={() => go('connect')}>Connect chess.com</button>
     </div>
   )
 }
