@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { PeriodAnalysis } from './PeriodAnalysis'
+import { ProgressSide } from './ProgressSide'
 import { GameList } from './GameList'
-import { PERIODS, type Period } from '../lib/periodStats'
 import { DoubleRing, type RingPart } from './RingChart'
 import { go } from '../hooks/useHashRoute'
 import { recentRapid } from '../lib/analyzer'
@@ -17,8 +16,8 @@ import { gameHabits } from '../lib/habits'
 // speziell, mit den Ringdiagrammen"). Everything here already exists in the app: the check of every move
 // (lib/review.ts, the same as #/last-game), the double ring (as on My weaknesses: outside what kind, inside when),
 // Hoppy's tips from the kinds of mistakes, and the game's mistakes as puzzles. "Full analysis" opens #/last-game.
-// 01.12. (Lu: "Zeiträume durchwischen"): the card swipes from the last game to the last 10 games, the last month and
-// all games (PeriodAnalysis, the same look) – tabs on top or swiping; the game side shows the habits of the game.
+// 01.12. (Lu): two sides – the last game, and Progress (ProgressSide: your last 20 games against the 20 before,
+// the biggest weakness now, one button to train it); tabs on top or swiping. Under Progress: the list of all games.
 
 const DEPTH = 14 // the same depth as #/last-game, so both share one check
 const GAMES = 10 // how far back you can pick
@@ -86,8 +85,8 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
   // the full analysis opens on the game picked here
   const open = () => go(game ? 'last-game/' + encodeURIComponent(game.uuid) : 'last-game')
   const prog = busy && busy.uuid === game?.uuid ? busy : null
-  type View = 'game' | Period
-  const ORDER: View[] = ['game', ...PERIODS.map((p) => p.key)]
+  type View = 'game' | 'progress'
+  const ORDER: View[] = ['game', 'progress']
   // the side you picked stays when you come back (from an exercise, or when the page is drawn again)
   const [view, setView] = useState<View>(() => {
     try {
@@ -150,10 +149,8 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
 
   const tabs = (
     <div className="lg-tabs" role="tablist" aria-label="Which games">
-      <button type="button" role="tab" aria-selected={view === 'game'} onClick={() => show('game')}>{pick === 0 ? 'Last' : 'Game'}</button>
-      {PERIODS.map((p) => (
-        <button key={p.key} type="button" role="tab" aria-selected={view === p.key} onClick={() => show(p.key)}>{p.tab}</button>
-      ))}
+      <button type="button" role="tab" aria-selected={view === 'game'} onClick={() => show('game')}>{pick === 0 ? 'Last game' : 'Earlier game'}</button>
+      <button type="button" role="tab" aria-selected={view === 'progress'} onClick={() => show('progress')}>Progress</button>
     </div>
   )
   const card = (gamePane: React.ReactNode) => (
@@ -161,10 +158,10 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
       <div className={`lg-card ${view === 'game' ? review?.result ?? '' : 'all'}`} {...swipe}>
         {tabs}
         <div className="lg-pane" hidden={view !== 'game'}>{gamePane}</div>
-        {seenAll && view !== 'game' && <div className="lg-pane" key={view}><PeriodAnalysis player={player} puzzles={puzzles} period={view} /></div>}
+        {seenAll && <div className="lg-pane" hidden={view !== 'progress'}><ProgressSide player={player} puzzles={puzzles} /></div>}
       </div>
-      {/* "All": the list of every game right under the card (Lu, 01.12.) */}
-      {view === 'all' && <GameList player={player} puzzles={puzzles} />}
+      {/* Progress: the list of every game right under the card (Lu, 01.12.) */}
+      {view === 'progress' && <GameList player={player} puzzles={puzzles} />}
     </>
   )
 
