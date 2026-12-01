@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ProgressSide } from './ProgressSide'
 import { GameList } from './GameList'
 import { DoubleRing, type RingPart } from './RingChart'
@@ -18,6 +18,9 @@ import { gameHabits } from '../lib/habits'
 // Hoppy's tips from the kinds of mistakes, and the game's mistakes as puzzles. "Full analysis" opens #/last-game.
 // 01.12. (Lu): two sides – the last game, and Progress (ProgressSide: your last 20 games against the 20 before,
 // the biggest weakness now, one button to train it); tabs on top or swiping. Under Progress: the list of all games.
+// UX laws (Lu's reel, 01.12.): closure – the two sides are cards side by side that scroll with the finger, and the
+// edge of the other one peeks in, so you see there is more; choice overload – one main button, the other exercises
+// fold away.
 
 const DEPTH = 14 // the same depth as #/last-game, so both share one check
 const GAMES = 10 // how far back you can pick
@@ -106,23 +109,36 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
       // only for this visit
     }
   }
-  // swipe left = all games, right = this game (not on the strip of games, which scrolls by itself)
-  const touch = useRef<{ x: number; y: number } | null>(null)
-  const swipe = {
-    onTouchStart: (e: React.TouchEvent) => {
-      touch.current = (e.target as HTMLElement).closest('.lg-pick') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }
-    },
-    onTouchEnd: (e: React.TouchEvent) => {
-      const t = touch.current
-      touch.current = null
-      if (!t) return
-      const dx = e.changedTouches[0].clientX - t.x
-      const dy = e.changedTouches[0].clientY - t.y
-      if (Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy)) return
-      const i = ORDER.indexOf(view) + (dx < 0 ? 1 : -1)
-      if (i >= 0 && i < ORDER.length) show(ORDER[i])
-    },
+  // the two sides scroll with the finger (closure: the other card peeks in at the edge); the side in view is the one
+  // shown, and the deck takes the height of that side
+  const deck = useRef<HTMLDivElement>(null)
+  const [deckH, setDeckH] = useState<number | undefined>(undefined)
+  const onDeckScroll = () => {
+    const d = deck.current
+    if (!d) return
+    if (d.scrollLeft > 4 && !seenAll) setSeenAll(true) // load Progress as soon as you start to swipe
+    const v: View = d.scrollLeft > (d.scrollWidth - d.clientWidth) / 2 ? 'progress' : 'game'
+    if (v !== view) show(v)
   }
+  const goTo = (v: View) => {
+    show(v)
+    deck.current?.scrollTo({ left: v === 'game' ? 0 : deck.current.scrollWidth, behavior: 'smooth' })
+  }
+  // back on the start page on the side you left (once, when the card first appears)
+  const restored = useRef(false)
+  useLayoutEffect(() => {
+    if (restored.current || !deck.current) return
+    restored.current = true
+    if (view === 'progress') deck.current.scrollLeft = deck.current.scrollWidth
+  })
+  useEffect(() => {
+    const d = deck.current
+    const pane = d?.children[view === 'game' ? 0 : 1] as HTMLElement | undefined
+    if (!pane) return
+    const ro = new ResizeObserver(() => setDeckH(pane.offsetHeight))
+    ro.observe(pane)
+    return () => ro.disconnect()
+  }, [view, seenAll])
 
   // your last games as a strip to swipe through (Lu, 30.11.: "eine kleine Durchscrollmöglichkeit")
   const strip = games && games.length > 1 && (
@@ -149,16 +165,18 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
 
   const tabs = (
     <div className="lg-tabs" role="tablist" aria-label="Which games">
-      <button type="button" role="tab" aria-selected={view === 'game'} onClick={() => show('game')}>{pick === 0 ? 'Last game' : 'Earlier game'}</button>
-      <button type="button" role="tab" aria-selected={view === 'progress'} onClick={() => show('progress')}>Progress</button>
+      <button type="button" role="tab" aria-selected={view === 'game'} onClick={() => goTo('game')}>{pick === 0 ? 'Last game' : 'Earlier game'}</button>
+      <button type="button" role="tab" aria-selected={view === 'progress'} onClick={() => goTo('progress')}>Progress</button>
     </div>
   )
   const card = (gamePane: React.ReactNode) => (
     <>
-      <div className={`lg-card ${view === 'game' ? review?.result ?? '' : 'all'}`} {...swipe}>
-        {tabs}
-        <div className="lg-pane" hidden={view !== 'game'}>{gamePane}</div>
-        {seenAll && <div className="lg-pane" hidden={view !== 'progress'}><ProgressSide player={player} puzzles={puzzles} /></div>}
+      {tabs}
+      <div className="lg-deck" ref={deck} onScroll={onDeckScroll} style={{ height: deckH }}>
+        <div className={`lg-card ${review?.result ?? ''}`} aria-hidden={view !== 'game'}>{gamePane}</div>
+        <div className="lg-card all" aria-hidden={view !== 'progress'}>
+          {seenAll ? <ProgressSide player={player} puzzles={puzzles} /> : <p className="lg-note">Your progress – swipe ›</p>}
+        </div>
       </div>
       {/* Progress: the list of every game right under the card (Lu, 01.12.) */}
       {view === 'progress' && <GameList player={player} puzzles={puzzles} />}
@@ -200,6 +218,12 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
   // the biggest moment: the one that lost the most
   const worst = review.moments.length ? [...review.moments].sort((a, b) => b.loss - a.loss)[0] : undefined
   const opening = game ? openingName(game.pgn) : null
+  const extras: { to: string; label: string; sub: string }[] = [
+    ...(sameKind > 0 && tipCat ? [{ to: 'puzzles/' + tipCat, label: `More: ${CATEGORY[tipCat].title.toLowerCase()}`, sub: `${sameKind} from your games` }] : []),
+    ...(topPhase?.key === 'opening' ? [{ to: review.side === 'w' ? 'white' : 'black', label: review.side === 'w' ? '♔ Your White openings' : '♚ Your Black openings', sub: `${topPhase.n} of ${total} in the opening` }] : []),
+    ...(topPhase && phaseCount > 0 ? [{ to: 'puzzles/phase/' + topPhase.key, label: `${topPhase.title} round`, sub: `${phaseCount} from your games` }] : []),
+  ]
+  const rest = toPractise.length ? extras : extras.slice(1)
   const res = review.result === 'win' ? 'You won' : review.result === 'draw' ? 'Draw' : 'You lost'
   const date = new Date(review.endTime * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
   // the habits of this game (Lu, 01.12.: "Threat not seen clever einbauen"): the same habits as My habits, judged on
@@ -265,29 +289,26 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
         </button>
       )}
 
+      {/* choice overload (01.12.): ONE main button – the game's own mistakes, or else the first other exercise –
+          the other exercises fold away under "More exercises" */}
       <div className="lg-do">
-        {toPractise.length > 0 && (
+        {toPractise.length > 0 ? (
           <button type="button" className="lg-go" onClick={practise} disabled={!!waiting}>
             {waiting ? 'Getting them ready …' : toPractise.length === 1 ? '🎯 Practise this mistake' : `🎯 Practise these ${toPractise.length}`}
           </button>
-        )}
-        {sameKind > 0 && tipCat && (
-          <button type="button" className="lg-more" onClick={() => go('puzzles/' + tipCat)}>
-            More: {CATEGORY[tipCat].title.toLowerCase()} <small>· {sameKind} from your games</small>
-          </button>
-        )}
-        {topPhase?.key === 'opening' && (
-          <button type="button" className="lg-more" onClick={() => go(review.side === 'w' ? 'white' : 'black')}>
-            {review.side === 'w' ? '♔ Your White openings' : '♚ Your Black openings'} <small>· {topPhase.n} of {total} in the opening</small>
-          </button>
-        )}
-        {topPhase && phaseCount > 0 && (
-          <button type="button" className="lg-more" onClick={() => go('puzzles/phase/' + topPhase.key)}>
-            {topPhase.title} round <small>· {phaseCount} from your games</small>
-          </button>
-        )}
+        ) : extras[0] ? (
+          <button type="button" className="lg-go" onClick={() => go(extras[0].to)}>🎯 {extras[0].label}</button>
+        ) : null}
         <button type="button" className="lg-full" onClick={open}>Full analysis ›</button>
       </div>
+      {rest.length > 0 && (
+        <details className="lg-extra">
+          <summary>More exercises · {rest.length}</summary>
+          {rest.map((x) => (
+            <button key={x.to} type="button" className="lg-more" onClick={() => go(x.to)}>{x.label} <small>· {x.sub}</small></button>
+          ))}
+        </details>
+      )}
     </>,
   )
 }

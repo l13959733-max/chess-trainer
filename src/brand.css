@@ -849,3 +849,22 @@ html .pg-t.better { background: var(--b-green-t); color: var(--b-green-d); }
 html .pg-t.worse { background: var(--b-red-t); color: var(--b-red-d); }
 html .pg-t:empty { display: none; }
 html .pg-fine { margin: 0; font-size: 11.5px; font-weight: 700; color: var(--b-muted); }
+/* UX laws from Lu's reel (01.12.): closure – the two sides as cards side by side, the other one peeks in */
+html .lg-deck { flex: none; display: flex; align-items: flex-start; gap: 8px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; transition: height .25s ease; }
+html .lg-deck::-webkit-scrollbar { display: none; }
+html .lg-deck > .lg-card { flex: 0 0 calc(100% - 26px); min-width: 0; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; }
+html .lg-deck > .lg-card:last-child { scroll-snap-align: end; }
+html .lg-pick { overscroll-behavior-x: contain; }
+html .hub > .lg-tabs { flex: none; }
+@media (prefers-reduced-motion: reduce) { html .lg-deck { transition: none; } }
+/* choice overload – the other exercises fold away */
+html .lg-extra { display: grid; gap: 6px; }
+html .lg-extra summary { cursor: pointer; font-size: 13px; font-weight: 900; color: var(--b-muted); list-style: none; }
+html .lg-extra summary::-webkit-details-marker { display: none; }
+html .lg-extra summary::after { content: " ▾"; }
+html .lg-extra[open] summary::after { content: " ▴"; }
+html .hub .lg-extra .lg-more { justify-self: start; }
+/* connectedness – the steps of a training path joined by one line */
+html .hb-steps { position: relative; gap: 10px; }
+html .hb-steps::before { content: ""; position: absolute; left: 26px; top: 28px; bottom: 28px; width: 4px; border-radius: 2px; background: var(--b-grape); opacity: .45; z-index: 1; }
+html .hb-n { position: relative; z-index: 2; }
