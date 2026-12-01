@@ -112,7 +112,7 @@ export function Learn({ line, onComplete }: { line: Line; onComplete: () => Prom
       <p className="opening-now" aria-live="polite">{nameAt(line, ply) ?? lineName(line) ?? ''}</p>
 
       <div className="drill-status">
-        <span>{!next ? 'Line complete' : myTurn ? 'Your move: follow the blue arrow' : waiting ? 'Opponent is moving …' : 'Opponent’s move – tap Next'}</span>
+        <span>{!next ? 'Line complete' : myTurn ? `Now you: ${moveLabel(line, ply)} – follow the blue arrow` : waiting ? 'Opponent is moving …' : 'Opponent’s move – tap Next'}</span>
         {wrongNow && <span className="bad">Not this one</span>}
       </div>
 
@@ -120,7 +120,8 @@ export function Learn({ line, onComplete }: { line: Line; onComplete: () => Prom
         <Mascot mood="happy" />
         {shown ? (
           <>
-            <div className={`move ${shown.color === line.side ? 'mine' : ''}`}>{moveLabel(line, shownIndex)}</div>
+            {/* UX check 01.12.: the bubble explains the move just played, the arrow already shows the next one – say which is which */}
+            <div className={`move ${shown.color === line.side ? 'mine' : ''}`}>Why {moveLabel(line, shownIndex)}?</div>
             <p>{shown.comment ?? (shown.color === line.side ? 'Your move in this line.' : 'Your opponent\'s move.')}</p>
             {shown.comment && <SpeakButton text={explanationText(shown.san, shown.comment)} />}
           </>

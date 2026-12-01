@@ -931,3 +931,14 @@ html .connect-note .connect-btn { margin-top: 6px; background: #fff; color: var(
 html .connect-note .connect-btn:active { border-bottom-width: 2px; transform: translateY(2px); }
 html .connect-note.compact b { font-size: 15px; }
 html .hub-start { margin: 4px 0 14px; font-size: 18px; padding-block: 16px; }
+
+/* ---------- ONE header (UX check 01.12., Entwurf): pages with their own ← header no longer get the extra
+   "Hoppy · 🔊 · Settings" bar on top (Settings is in the Profile). The sound button stays, top right in that header. ---------- */
+html .app:has(:is(.screen-head, .opp-head) .back) { position: relative; }
+html .app:has(:is(.screen-head, .opp-head) .back) > .top { position: absolute; top: 14px; right: 0; z-index: 5; padding: 0 16px 0 0; background: none; }
+html .app:has(:is(.screen-head, .opp-head) .back) > .top .brand,
+html .app:has(:is(.screen-head, .opp-head) .back) > .top .settings-link:not(.mute-btn) { display: none; }
+html .app:has(:is(.screen-head, .opp-head) .back) :is(.screen-head, .opp-head) { padding-right: 56px; }
+/* dangerous buttons (UX check 01.12.): red, and only at the end of a page */
+html button.danger { background: var(--b-red); border-color: var(--b-red-d); color: #fff; font-weight: 900; }
+html button.danger-soft { color: var(--b-red-d); }

@@ -121,13 +121,12 @@ export function Settings({ incoming, lines, player, onPlayer, incomingPlayer }: 
       <div className="screen-head">
         <button type="button" className="back" onClick={() => go('')} aria-label="Back to overview">←</button>
         <div>
-          <div className="eyebrow">Settings</div>
-          <h2>Sound &amp; voice</h2>
+          <div className="eyebrow">Hoppy</div>
+          <h2>Settings</h2>
         </div>
       </div>
 
-      <FreshStart />
-
+      {/* UX check 01.12.: name → account → look → sound; "start again" moved to the very end (dangerous things go last) */}
       <div className="form">
         <label className="label" htmlFor="profile-name">Your name</label>
         <p className="note">Friends see it when they watch you play.</p>
@@ -262,6 +261,8 @@ export function Settings({ incoming, lines, player, onPlayer, incomingPlayer }: 
         <p className="note small">App version {__APP_VERSION__}</p>
         {CLONE_VOICE && <p className="note">The address is stored only on this device. The first sentence can take 10–20 seconds; repeated sentences play instantly.</p>}
       </div>
+
+      <FreshStart />
     </div>
   )
 }
@@ -269,7 +270,7 @@ export function Settings({ incoming, lines, player, onPlayer, incomingPlayer }: 
 // Play King of Chess again from the start – with a second tap to be sure
 function FreshStart() {
   const [ask, setAsk] = useState(false)
-  const [lines, setLines] = useState(true)
+  const [lines, setLines] = useState(false) // UX check 01.12.: nothing extra is wiped unless you tick it
   const start = async () => {
     restartKing()
     if (lines) await clearSrs()
@@ -286,11 +287,11 @@ function FreshStart() {
       {ask ? (
         <>
           <p className="note"><b>Sure?</b> Your journey so far is gone after this.</p>
-          <button type="button" className="primary wide" onClick={start}>Yes, start a fresh game</button>
+          <button type="button" className="wide danger" onClick={start}>Yes, start a fresh game</button>
           <button type="button" className="wide" onClick={() => setAsk(false)}>No, keep my journey</button>
         </>
       ) : (
-        <button type="button" className="wide" onClick={() => setAsk(true)}>Start a fresh game</button>
+        <button type="button" className="wide danger-soft" onClick={() => setAsk(true)}>Start a fresh game</button>
       )}
     </div>
   )
