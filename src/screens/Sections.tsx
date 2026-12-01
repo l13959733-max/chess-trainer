@@ -5,6 +5,7 @@ import { DuoBar } from '../components/DuoBar'
 import { useGames } from '../hooks/useGames'
 import { ProgressSide } from '../components/ProgressSide'
 import { go } from '../hooks/useHashRoute'
+import { goBack } from '../lib/returnTo'
 import type { useProgress } from '../hooks/useProgress'
 import type { useRepertoire } from '../hooks/useRepertoire'
 import { clampScore } from '../lib/blunders'
@@ -366,12 +367,11 @@ export function SectionPage({ section, player, puzzles, progress, rep }: { secti
     }
   })()
   const profile = section === 'profile'
-  const sub = profile || section === 'analyses' // pages with a back arrow
   return (
     <div className={`pn pn-page${section === 'black' ? ' pn-dark' : ''}`}>
       <div className="pn-screen">
         <header className="pn-head">
-          {sub && <button type="button" className="pn-back" onClick={() => window.history.back()} aria-label="Back">←</button>}
+          <button type="button" className="pn-back" onClick={() => goBack()} aria-label="Back">←</button>
           <h1>{TITLE[section]}</h1>
           <span className="pn-pill">🔥 {progress.streak}</span>
           {!profile && <button type="button" className="pn-avatar" onClick={() => go('profile')} aria-label="Profile">{name.slice(0, 1).toUpperCase()}</button>}

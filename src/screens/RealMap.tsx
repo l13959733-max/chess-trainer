@@ -6,6 +6,7 @@ import { MascotDrawing } from '../components/Mascot'
 import { isOpen, loadKing, opensAfter, type Station } from '../lib/king'
 import { CITIES, LNGLAT, SOON, attach, currentMap, persistent } from '../lib/realMap'
 import { travelTo } from '../lib/travel'
+import { goBack } from '../lib/returnTo'
 
 // Draft (Lu, 12.11. evening): a real map like in the Neuhaus software – free OpenStreetMap tiles from OpenFreeMap
 // (no key, no cost), drawn in the book colours (cream, terracotta). Cities sit where they really are; you zoom
@@ -42,6 +43,7 @@ export default function RealMap() {
   return (
     <div className={`rm${far ? ' rm-far' : ''}`}>
       <div className="rm-map" ref={box} />
+      <button type="button" className="app-back app-back-float" onClick={() => goBack()} aria-label="Back">←</button>
       {failed && <p className="rm-fail">The map needs internet. Try again when you are online.</p>}
       {cities.map((s, i) => {
         const st = state.beaten.includes(s.id) ? 'done' : s === next ? 'next' : 'locked'

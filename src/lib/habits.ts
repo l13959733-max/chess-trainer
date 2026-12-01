@@ -32,7 +32,8 @@ export const HABITS: HabitDef[] = [
     rule: 'After every move of your opponent, ask: what does it attack now?',
     needsCheck: true, kept: noKinds(['i', 't', 'a']),
     steps: [
-      { title: 'Daily', sub: 'Today’s Threat Check – one try', to: 'threat-check' },
+      // (until 01.12. step 1 was the daily Threat Check – a Lichess puzzle, the same for everyone, not from your games;
+      // Lu: "ich glaube es ist nicht aus den Spielen generiert" – it stays on the Daily card only)
       { title: 'See it', sub: 'Play the threat your opponent had – from your games', to: 'threats/ignored-threat' },
       { title: 'Stop it', sub: 'Find the move that stops it – in your own positions', to: 'puzzles/ignored-threat' },
       PLAY,

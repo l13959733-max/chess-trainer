@@ -44,3 +44,10 @@ export function backOr(page: string, usual: string): string {
     return usual
   }
 }
+
+// The arrow top left on every page (Lu, 01.12.: "überall den gleichen Zurück-Pfeil oben wie davor"): one step back in
+// the app; opened straight from a link (nothing to go back to) it goes to the start page instead
+export function goBack(fallback = '') {
+  if (window.history.length > 1) window.history.back()
+  else window.location.hash = '#/' + fallback
+}

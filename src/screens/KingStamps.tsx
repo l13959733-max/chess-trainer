@@ -3,6 +3,7 @@ import { MascotDrawing } from '../components/Mascot'
 import { BottomBar } from '../components/BottomBar'
 import { go } from '../hooks/useHashRoute'
 import { openCity } from '../lib/travel'
+import { goBack } from '../lib/returnTo'
 import { roadAmbush } from '../lib/ambush'
 import { STATIONS, isOpen, loadKing, opensAfter, route, saveKing, stationById, titleOf, type Station } from '../lib/king'
 
@@ -191,6 +192,7 @@ export function KingStamps() {
   return (
     <div className="explore">
       <div className="explore-top">
+        <button type="button" className="app-back" onClick={() => goBack()} aria-label="Back">←</button>
         <span className="king-coins" aria-label={`${titleOf(state.beaten)}, ${state.coins} chestnuts`}>
           <small>{titleOf(state.beaten)}</small>🌰 {state.coins}
         </span>

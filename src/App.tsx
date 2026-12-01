@@ -387,7 +387,7 @@ function weaknessFilter(id?: string, arg?: string): ((p: Puzzle) => boolean) | u
     return (p) => set.has(p.gameUuid)
   }
   if (id === 'other' && arg) return (p) => p.category === 'other' && otherKindOf(p) === arg
-  if (id && id in CATEGORY) return (p) => p.category === id
+  if (id && id in CATEGORY) return (p) => p.source !== 'bot' && p.category === id // your chess.com games only (01.12.)
   return undefined
 }
 
@@ -451,7 +451,8 @@ function ThreatSession({ puzzles, progress, category, games, color }: { puzzles:
   const [queue] = useState(() =>
     games
       ? puzzles.puzzles.filter((p) => games.includes(p.gameUuid) && !!p.refutation && !!p.category && CATEGORY[p.category].family === 'opponent').map((p) => p.id)
-      : sessionQueue(puzzles, 't:', (p) => !!p.refutation && !!p.category && CATEGORY[p.category].family === 'opponent' && (!category || p.category === category) && (!color || p.myColor === color)),
+      // only your own chess.com games (01.12.: games against the Hoppy bot were in it too)
+      : sessionQueue(puzzles, 't:', (p) => p.source !== 'bot' && !!p.refutation && !!p.category && CATEGORY[p.category].family === 'opponent' && (!category || p.category === category) && (!color || p.myColor === color)),
   )
   const [index, setIndex] = useState(0)
   const puzzle = puzzles.puzzles.find((p) => p.id === queue[index])

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BottomBar } from '../components/BottomBar'
 import { Mascot } from '../components/Mascot'
 import { go } from '../hooks/useHashRoute'
+import { goBack } from '../lib/returnTo'
 import { STATIONS } from '../lib/king'
 import { LESSONS, loadDiary, when, type DiaryEntry } from '../lib/lessons'
 
@@ -29,6 +30,7 @@ export function Diary() {
       <div className="dia-scroll">
         <div className="dia-in">
           <header className="dia-head">
+            <button type="button" className="app-back" onClick={() => goBack()} aria-label="Back">←</button>
             <small>Hoppy’s</small>
             <h1>Diary</h1>
             <p>What we learned on the road</p>
