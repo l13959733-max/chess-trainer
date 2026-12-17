@@ -11,6 +11,10 @@ import { CATEGORY, phaseOf, type Category } from '../lib/weakness'
 import { KIND, buildGames, openingName } from '../lib/progressStats'
 import { gameHabits } from '../lib/habits'
 import { ConnectNote } from './ConnectNote'
+import { MoveReplay } from './MoveReplay'
+import { levelOf } from '../lib/gameLevel'
+import { getName } from '../lib/profile'
+import { challengeLink, share } from '../lib/together'
 
 // The big card on top of the start page (Lu, 30.11.2026: "ganz oben in die große Karte – nicht mehr die World Map,
 // sondern eine ausführliche Analyse von meinem letzten Spiel auf chess.com, Verbesserungsvorschläge und Übungen
@@ -43,6 +47,9 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
   const [failed, setFailed] = useState(false)
   const [checked, setChecked] = useState<Record<string, Review>>({}) // checked during this visit
   const [busy, setBusy] = useState<{ uuid: string; ply: number; plies: number } | null>(null)
+  // Lu, 17.12. (Entwurf): what only "Full analysis" had is in the card now – every key moment opens right here
+  const [openM, setOpenM] = useState<number | null>(null) // the moment whose explanation is open (its ply)
+  const [boardM, setBoardM] = useState<number | null>(null) // the moment shown on the board
 
   useEffect(() => {
     let gone = false
@@ -86,8 +93,6 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
     onPuzzlesAdded()
   }
 
-  // the full analysis opens on the game picked here
-  const open = () => go(game ? 'last-game/' + encodeURIComponent(game.uuid) : 'last-game')
   const prog = busy && busy.uuid === game?.uuid ? busy : null
   type View = 'game' | 'progress'
   const ORDER: View[] = ['game', 'progress']
@@ -150,7 +155,7 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
         const r = me.result === 'win' ? 'win' : DRAWN.includes(me.result) ? 'draw' : 'loss'
         const seen = !!(checked[g.uuid] ?? loadReview(g.uuid, DEPTH))
         return (
-          <button key={g.uuid} type="button" className={`lg-chip ${r}`} aria-pressed={pick === i} onClick={() => setPick(i)}>
+          <button key={g.uuid} type="button" className={`lg-chip ${r}`} aria-pressed={pick === i} onClick={() => { setPick(i); setOpenM(null); setBoardM(null) }}>
             <span className="lg-chip-r"><i />{r === 'win' ? 'Won' : r === 'draw' ? 'Draw' : 'Lost'}</span>
             <small>vs {opp.username}</small>
             <em>{i === 0 ? 'Latest' : new Date(g.end_time * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}{seen ? ' · ✓' : ''}</em>
@@ -220,6 +225,9 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
   const phaseCount = topPhase && topPhase.key !== 'opening' ? puzzles.filter((p) => p.source !== 'bot' && phaseOf(p.fen) === topPhase.key).length : 0
   // the biggest moment: the one that lost the most
   const worst = review.moments.length ? [...review.moments].sort((a, b) => b.loss - a.loss)[0] : undefined
+  // every key moment, the biggest first – three in view, the rest one tap away
+  const byLoss = [...review.moments].sort((a, b) => b.loss - a.loss)
+  const lvl = review.accuracy != null ? levelOf(review.accuracy, review.myRating) : null
   const opening = game ? openingName(game.pgn) : null
   const extras: { to: string; label: string; sub: string }[] = [
     ...(sameKind > 0 && tipCat ? [{ to: 'puzzles/' + tipCat, label: `More: ${CATEGORY[tipCat].title.toLowerCase()}`, sub: `${sameKind} from your games` }] : []),
@@ -235,6 +243,32 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
   const habits = pg
     ? gameHabits({ ...pg, analysed: true, mistakes: toPractise.map((p) => ({ move: Math.floor(p.ply / 2) + 1, kind: KIND[p.category ?? 'other'], phase: 'm', clock: null })) }).sort((a, b) => Number(a.kept) - Number(b.kept))
     : []
+
+  function moment(m: Review["moments"][number], biggest: boolean) {
+    const isOpen = openM === m.ply
+    const cls = m.kind === 'blunder' ? 'bad' : m.kind === 'mistake' ? 'mid' : 'soft'
+    return (
+      <div key={m.ply} className={`lg-m ${cls}`}>
+        <button type="button" className="lg-mh" onClick={() => { setOpenM(isOpen ? null : m.ply); setBoardM(null) }} aria-expanded={isOpen}>
+          <span className="lg-mt">{biggest ? 'Biggest' : KINDS.find((k) => k.key === m.kind)!.one}</span>
+          <span className="lg-mx"><b>{m.label}</b>{m.better ? <> · better <b className="lg-san">{m.better}</b></> : null}</span>
+          <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+        </button>
+        {isOpen && (
+          <div className="lg-mw">
+            {m.why.map((x) => <p key={x}>{x}</p>)}
+            {m.better && m.betterWhy.map((x) => <p key={x} className="lg-mb">{x}</p>)}
+            {boardM === m.ply ? (
+              <MoveReplay sans={m.line} orientation={review!.side === 'w' ? 'white' : 'black'} />
+            ) : (
+              <button type="button" className="lg-ml" onClick={() => setBoardM(m.ply)}>Show on the board</button>
+            )}
+            <button type="button" className="lg-ml" onClick={() => void share(`🤝 Can you find the better move? I played ${m.played} here…`, challengeLink({ fen: m.fen, best: [m.bestUci], played: m.played, from: getName() ?? 'A friend' }))}>🤝 Challenge a friend</button>
+          </div>
+        )}
+      </div>
+    )
+  }
 
   return card(
     <>
@@ -252,7 +286,7 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
         </div>
       )}
 
-      <button type="button" className="lg-rings" onClick={open} aria-label="Open the full analysis">
+      <div className="lg-rings">
         <DoubleRing outer={outer} inner={inner} center={total} sub={total === 1 ? 'key moment' : 'key moments'} label={`Outside: ${outer.map((o) => `${o.n} ${o.label}`).join(', ')}. Inside: ${inner.map((o) => `${o.label} ${o.n}`).join(', ')}`} />
         <span className="lg-legend">
           {KINDS.map((k) => (
@@ -262,8 +296,9 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
             {PHASES.map((ph) => <em key={ph.key}><i style={{ background: ph.color }} />{ph.title} {inner.find((x) => x.label === ph.title)!.n}</em>)}
           </span>
           <span className="lg-acc"><b>{review.accuracy == null ? '–' : Math.round(review.accuracy)}%</b> accuracy <small>· {review.opponent} {review.oppAccuracy == null ? '–' : Math.round(review.oppAccuracy)}%</small></span>
+          {lvl && <span className="lg-lvl">{lvl.label === 'strong' ? '💪 Strong' : lvl.label === 'weak' ? '🙈 Weak' : '👍 Normal'} for your level <small>Better than {lvl.better} of 100 games of players rated {lvl.from}–{lvl.to}</small></span>}
         </span>
-      </button>
+      </div>
 
       {habits.length > 0 && (
         <div className="lg-habits">
@@ -284,12 +319,25 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
       ) : (
         <div className="lg-tip"><span aria-hidden="true">🎉</span><span><b>No real mistakes</b>Well played – keep checking every move like this.</span></div>
       )}
-      {worst && (
-        <button type="button" className="lg-worst" onClick={open}>
-          <span className="lg-tag">Biggest moment</span>
-          <span><b>{worst.label}</b>{worst.better ? <> · better <b className="lg-san">{worst.better}</b></> : null}</span>
-          <span aria-hidden="true">›</span>
-        </button>
+      {review.tips.length > 1 && (
+        <details className="lg-extra">
+          <summary>More tips · {review.tips.length - 1}</summary>
+          {review.tips.slice(1).map((t) => (
+            <div key={t.title} className="lg-tip"><span aria-hidden="true">💡</span><span><b>{t.title}{t.n > 1 ? ` · ${t.n}×` : ''}</b>{t.rule}</span></div>
+          ))}
+        </details>
+      )}
+      {byLoss.length > 0 && (
+        <div className="lg-km">
+          <span className="lg-hl">Key moments · tap for why</span>
+          {byLoss.slice(0, 3).map((m) => moment(m, m === worst))}
+          {byLoss.length > 3 && (
+            <details className="lg-extra">
+              <summary>All {byLoss.length} key moments</summary>
+              {byLoss.slice(3).map((m) => moment(m, false))}
+            </details>
+          )}
+        </div>
       )}
 
       {/* choice overload (01.12.): ONE main button – the game's own mistakes, or else the first other exercise –
@@ -302,7 +350,6 @@ export function LastGameCard({ player, puzzles, onPuzzlesAdded }: { player: stri
         ) : extras[0] ? (
           <button type="button" className="lg-go" onClick={() => go(extras[0].to)}>🎯 {extras[0].label}</button>
         ) : null}
-        <button type="button" className="lg-full" onClick={open}>Full analysis ›</button>
       </div>
       {rest.length > 0 && (
         <details className="lg-extra">

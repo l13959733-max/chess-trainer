@@ -956,3 +956,20 @@ html .cb-stats { display: flex; gap: 8px; margin-top: 6px; }
 html .cb-stats span { flex: 1; display: grid; text-align: center; padding: 8px 4px; border-radius: 14px; border: 2px solid var(--b-line); font-size: 12px; font-weight: 800; color: var(--b-muted); }
 html .cb-stats b { font-size: 22px; font-weight: 900; color: var(--b-text); }
 html .cb-note { margin: 0; font-size: 14px; font-weight: 700; color: var(--b-muted); text-align: center; }
+/* the key moments inside the start page card (Entwurf 17.12.: no "Full analysis" button needed) */
+html .lg-legend .lg-lvl { display: block; font-size: 12.5px; font-weight: 800; color: var(--b-text); margin-top: 2px; }
+html .lg-legend .lg-lvl small { display: block; font-size: 11px; font-weight: 700; color: var(--b-muted); }
+html .lg-km { display: grid; gap: 6px; }
+html .lg-m { border: 2px solid var(--b-line); border-radius: 14px; background: #fff; overflow: hidden; }
+html .lg-m.bad { border-left: 5px solid var(--b-red); } html .lg-m.mid { border-left: 5px solid var(--b-grape); } html .lg-m.soft { border-left: 5px solid var(--b-line-d); }
+html :is(.hub, .pn) .lg-mh { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: none; border: 0; text-align: left; font-size: 13.5px; font-weight: 700; color: var(--b-text); cursor: pointer; text-transform: none; letter-spacing: 0; min-height: 0; }
+html .lg-mt { font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: var(--b-muted); flex: none; }
+html .lg-m.bad .lg-mt { color: var(--b-red-d); }
+html .lg-mx { flex: 1; min-width: 0; }
+html .lg-mx b { font-weight: 900; }
+html .lg-mx .lg-san { color: var(--b-green-d); }
+html .lg-mw { display: grid; gap: 4px; padding: 0 10px 10px; }
+html .lg-mw p { margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.35; color: var(--b-text); }
+html .lg-mw p.lg-mb { color: var(--b-green-d); }
+html :is(.hub, .pn) .lg-ml { justify-self: start; background: none; border: 0; padding: 4px 0; font-weight: 900; font-size: 13px; color: var(--b-blue-d); cursor: pointer; text-transform: none; letter-spacing: 0; min-height: 0; }
+html .lg-card, html .lg-km, html .lg-mw { grid-template-columns: minmax(0, 1fr); }
