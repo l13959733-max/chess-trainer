@@ -77,6 +77,14 @@ export function HomeHub({ rep, progress, puzzles, player, onPuzzlesAdded }: { re
       {/* UX check 01.12. (Entwurf): ONE clear first step, like Duolingo's Start – today's short session (#/today) */}
       <button type="button" className="primary wide hub-start" onClick={() => go('today')}>Start today's practice</button>
 
+      {/* Lu, 17.12.2026: "ein intensives Workout direkt zum Anklicken auf der Startseite" – after a phase of playing with
+          help, back into your own game: the mistakes from your last 20 games, until you solve them yourself */}
+      <button type="button" className="hub-together hub-comeback" onClick={() => go('comeback')}>
+        <span className="hub-tg-ic" aria-hidden="true">💪</span>
+        <span className="hub-tg-tx"><b>Comeback workout</b><small>Your mistakes from your last 20 games</small></span>
+        <i>GO</i>
+      </button>
+
       {/* Lu, 30.11.: the big card on top is no longer the world map (that lives in 🧭 Story) – it is the analysis of
           your last chess.com game: rings, tips, the biggest moment and exercises made from it */}
       <LastGameCard player={player} puzzles={puzzles.puzzles} onPuzzlesAdded={onPuzzlesAdded} />

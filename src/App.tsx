@@ -61,6 +61,7 @@ const OpeningRushHome = lazy(() => import('./screens/OpeningRush').then((m) => (
 const BlackCourse = lazy(() => import('./screens/BlackCourse').then((m) => ({ default: m.BlackCourse })))
 const BlackSystemScreen = lazy(() => import('./screens/BlackSystem').then((m) => ({ default: m.BlackSystemScreen })))
 const Workout = lazy(() => import('./screens/Workout').then((m) => ({ default: m.Workout })))
+const Comeback = lazy(() => import('./screens/Comeback').then((m) => ({ default: m.Comeback })))
 const WheelTest = lazy(() => import('./screens/WheelTest').then((m) => ({ default: m.WheelTest })))
 const SectionPage = lazy(() => import('./screens/Sections').then((m) => ({ default: m.SectionPage })))
 const OpeningPath = lazy(() => import('./screens/OpeningPath').then((m) => ({ default: m.OpeningPath })))
@@ -237,6 +238,7 @@ function App() {
   else if (page === 'black-system') body = <BlackSystemScreen rep={rep} /> // was #/black until 27.11. – #/black is the Black page now
   else if (page === 'black-course') body = <BlackCourse rep={rep} />
   else if (page === 'workout') body = <Workout puzzles={puzzles} progress={progress} player={player} />
+  else if (page === 'comeback') body = <Comeback key={player} puzzles={puzzles} progress={progress} player={player} />
   else if (page === 'road') body = <KingFastTravel />
   else if (page === 'check') body = <ChessCheck rep={rep} />
   else if (page === 'portal') body = <Portal rep={rep} />

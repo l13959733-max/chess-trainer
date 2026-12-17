@@ -943,3 +943,16 @@ html .app:has(:is(.screen-head, .opp-head) .back) :is(.screen-head, .opp-head) {
 /* dangerous buttons (UX check 01.12.): red, and only at the end of a page */
 html button.danger { background: var(--b-red); border-color: var(--b-red-d); color: #fff; font-weight: 900; }
 html button.danger-soft { color: var(--b-red-d); }
+
+/* ======================================================================================
+   Comeback workout (Lu, 17.12.2026): card on the start page + #/comeback
+   ====================================================================================== */
+html .hub .hub-comeback { margin: -4px 0 12px; }
+html .hub .hub-comeback .hub-tg-ic { background: var(--b-red-t); }
+html .cb-card p { margin: 6px 0 0; font-size: 14px; font-weight: 700; color: var(--b-muted); line-height: 1.35; }
+html .cb-bar { height: 12px; border-radius: 99px; background: var(--b-line); overflow: hidden; margin-top: 8px; }
+html .cb-bar i { display: block; height: 100%; background: var(--b-green); border-radius: 99px; transition: width .4s; }
+html .cb-stats { display: flex; gap: 8px; margin-top: 6px; }
+html .cb-stats span { flex: 1; display: grid; text-align: center; padding: 8px 4px; border-radius: 14px; border: 2px solid var(--b-line); font-size: 12px; font-weight: 800; color: var(--b-muted); }
+html .cb-stats b { font-size: 22px; font-weight: 900; color: var(--b-text); }
+html .cb-note { margin: 0; font-size: 14px; font-weight: 700; color: var(--b-muted); text-align: center; }

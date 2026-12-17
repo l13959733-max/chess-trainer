@@ -1,0 +1,43 @@
+// Klicktest Comeback workout (17.12.2026): Karte auf der Startseite → Partien prüfen → Runde → falsch, dann richtig → kommt wieder
+import { createRequire } from 'module'
+const { chromium } = createRequire(import.meta.url)('playwright')
+const U = process.argv[2], OUT = process.argv[3] ?? '.'
+const b = await chromium.launch(); const errs = []
+const p = await (await b.newContext({ viewport: { width: 393, height: 873 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' })).newPage()
+p.on('pageerror', (e) => errs.push(e.message))
+await p.addInitScript(() => { localStorage.setItem('chess-trainer-name', 'Lu'); localStorage.setItem('chess-trainer-player', 'l0o2'); localStorage.setItem('chess-trainer-king', JSON.stringify({ intro: true, here: 'kannauj', beaten: [] })) })
+await p.goto(U + '#/')
+await p.waitForSelector('.hub-comeback', { timeout: 30000 }); await p.waitForTimeout(800)
+await p.screenshot({ path: OUT + '/1-start.png' }); console.log('ok   Karte auf der Startseite')
+await p.click('.hub-comeback'); await p.waitForTimeout(1500)
+console.log('Adresse:', await p.evaluate(() => location.hash))
+await p.screenshot({ path: OUT + '/2-pruefen.png' })
+const t0 = Date.now()
+await p.waitForSelector('.screen button.primary:has-text("Start ·")', { timeout: 400000 })
+console.log('ok   geprüft in', Math.round((Date.now() - t0) / 1000), 's')
+await p.screenshot({ path: OUT + '/3-bereit.png' })
+console.log('Text:', (await p.locator('.cb-card').innerText()).replace(/\n/g, ' | '))
+await p.click('.screen button.primary:has-text("Start ·")'); await p.waitForTimeout(1500)
+const round = await p.evaluate(() => JSON.parse(localStorage.getItem('hoppy-comeback')))
+const puz = await p.evaluate((id) => new Promise((res) => { const r = indexedDB.open('chess-trainer'); r.onsuccess = () => { const q = r.result.transaction('puzzles').objectStore('puzzles').get(id); q.onsuccess = () => res(q.result) } }), round.queue[0])
+console.log('Aufgabe 1:', puz.id, 'gespielt', puz.played, 'best', puz.best, 'fen', puz.fen)
+await p.screenshot({ path: OUT + '/4-aufgabe.png' })
+const tap = async (sq) => { await p.click(`[data-square="${sq}"]`); await p.waitForTimeout(250) }
+// falscher Zug = der Partie-Zug
+const { Chess } = createRequire(import.meta.url)('chess.js')
+const mv = new Chess(puz.fen).move(puz.played)
+await tap(mv.from); await tap(mv.to); await p.waitForTimeout(1200)
+await p.screenshot({ path: OUT + '/5-falsch.png' })
+await tap(puz.best.slice(0, 2)); await tap(puz.best.slice(2, 4)); await p.waitForTimeout(2500)
+await p.screenshot({ path: OUT + '/6-geloest.png', fullPage: true })
+console.log('Kopf:', await p.locator('.eyebrow').first().innerText())
+await p.click('button:has-text("Next puzzle")'); await p.waitForTimeout(1200)
+const r2 = await p.evaluate(() => JSON.parse(localStorage.getItem('hoppy-comeback')))
+console.log('nach Aufgabe 1: i =', r2.i, 'kommt wieder an Stelle', r2.queue.indexOf(r2.queue[0], 1), 'slips', r2.slips, 'misses', JSON.stringify(r2.misses))
+console.log('Kopf 2:', await p.locator('.eyebrow').first().innerText())
+await p.screenshot({ path: OUT + '/7-aufgabe2.png' })
+// neu laden: dieselbe Aufgabe
+await p.reload(); await p.waitForTimeout(2500)
+await p.screenshot({ path: OUT + '/8-nach-reload.png' })
+console.log('nach Reload:', (await p.locator('.screen').first().innerText()).slice(0, 120).replace(/\n/g, ' | '))
+console.log('JS-Fehler:', errs); await b.close()
